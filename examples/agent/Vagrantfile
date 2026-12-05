@@ -1,0 +1,69 @@
+# -*- mode: ruby -*-
+# An OpenVox server and an agent that checks in with it.
+#
+#   vagrant up
+#
+# The server installs openvox-server through the openvox_install
+# provisioner, turns on autosigning for the lab, and starts the service.
+# The agent then runs `puppet agent --onetime` against it.
+
+unless Vagrant.has_plugin?("vagrant-openvox")
+  $LOAD_PATH.unshift(File.expand_path("../../lib", __dir__))
+  require "vagrant-openvox"
+end
+
+BOX       = ENV.fetch("BOX", "hako/debian-13")
+SERVER_IP = "192.168.56.10"
+AGENT_IP  = "192.168.56.11"
+HOSTS     = <<~HOSTS
+  #{SERVER_IP} openvox.openvox.test openvox
+  #{AGENT_IP} agent1.openvox.test agent1
+HOSTS
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX
+  config.vm.provision "hosts", type: "shell",
+    inline: "grep -q #{SERVER_IP} /etc/hosts || echo '#{HOSTS}' >> /etc/hosts"
+
+  config.vm.define "openvox" do |server|
+    server.vm.hostname = "openvox.openvox.test"
+    server.vm.network "private_network", ip: SERVER_IP
+    server.vm.provider("virtualbox") { |vb| vb.memory = 3072 }
+    server.vm.provider("libvirt") { |lv| lv.memory = 3072 }
+
+    server.vm.provision "openvox_install" do |ov|
+      ov.collection     = "openvox8"
+      ov.extra_packages = ["openvox-server"]
+    end
+
+    server.vm.provision "start-server", type: "shell", inline: <<~SHELL
+      set -e
+      PUPPET=/opt/puppetlabs/bin/puppet
+      # Lab only: sign every certificate request.
+      $PUPPET config set autosign true --section server
+      # Keep the JVM small enough for a lab VM.
+      for f in /etc/default/puppetserver /etc/sysconfig/puppetserver; do
+        [ -f "$f" ] && sed -i 's/-Xms[0-9]*[gm] -Xmx[0-9]*[gm]/-Xms1g -Xmx1g/' "$f"
+      done
+      mkdir -p /etc/puppetlabs/code/environments/production/manifests
+      cat > /etc/puppetlabs/code/environments/production/manifests/site.pp <<'PP'
+      node default {
+        file { '/etc/openvox-agent-was-here':
+          content => "Managed by ${server_facts['servername']}\n",
+        }
+      }
+      PP
+      systemctl enable --now puppetserver
+    SHELL
+  end
+
+  config.vm.define "agent1" do |agent|
+    agent.vm.hostname = "agent1.openvox.test"
+    agent.vm.network "private_network", ip: AGENT_IP
+
+    agent.vm.provision "openvox_agent" do |ov|
+      ov.server  = "openvox.openvox.test"
+      ov.options = ["--verbose", "--waitforcert", "30"]
+    end
+  end
+end

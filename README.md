@@ -1,0 +1,208 @@
+# vagrant-openvox
+
+Vagrant provisioners for [OpenVox](https://docs.openvoxproject.org/), the
+community fork of Puppet. They work like Vagrant's built-in
+[`puppet`](https://developer.hashicorp.com/vagrant/docs/provisioning/puppet_apply)
+and [`puppet_server`](https://developer.hashicorp.com/vagrant/docs/provisioning/puppet_agent)
+provisioners, and they install OpenVox on the guest first when it is missing,
+so any plain box will do.
+
+| Provisioner       | Runs                                   | Mirrors                     |
+| ----------------- | -------------------------------------- | --------------------------- |
+| `openvox_apply`   | `puppet apply` with your manifests     | `puppet` (puppet apply)     |
+| `openvox_agent`   | `puppet agent --onetime` to a server   | `puppet_server` (agent)     |
+| `openvox_install` | only the install step                  | `vagrant-puppet-install`    |
+
+## Install
+
+```bash
+vagrant plugin install vagrant-openvox
+```
+
+From a checkout:
+
+```bash
+gem build vagrant-openvox.gemspec && vagrant plugin install ./vagrant-openvox-0.1.0.gem
+```
+
+## Quick start
+
+```ruby
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+
+  config.vm.provision "openvox_apply" do |ov|
+    ov.environment_path = "environments"
+    ov.environment      = "production"
+  end
+end
+```
+
+`vagrant up` adds the Vox Pupuli package repository, installs `openvox-agent`,
+shares `environments/` with the guest, and runs `puppet apply`.
+
+## Installing OpenVox
+
+All three provisioners take these options. The defaults install the latest
+OpenVox 8 when the guest has no `puppet` binary, and leave an existing install
+alone.
+
+| Option                | Default    | Meaning |
+| --------------------- | ---------- | ------- |
+| `install`             | `true`     | `true` installs when OpenVox is missing or the pinned `version` differs; `:force` runs the installer every time; `false` never installs. |
+| `version`             | `:latest`  | An exact `openvox-agent` version such as `"8.23.1"`. |
+| `collection`          | `"openvox8"` | The package collection: `openvox7`, `openvox8` or `openvox9`. Taken from `version` when that is pinned. |
+| `extra_packages`      | `[]`       | More packages to install from the collection, such as `["openvox-server"]`. |
+| `platform`            | detected   | The repository platform, for guests the installer cannot detect: `el-9`, `fedora-44`, `amazon-2023`, `sles-15`, `debian12`, `ubuntu24.04`. |
+| `release_package_url` | derived    | A full URL of the release package, for a mirror. |
+
+The installer ([install_openvox.sh](lib/vagrant-openvox/scripts/install_openvox.sh))
+reads `/etc/os-release`, downloads the matching release package from
+`apt.voxpupuli.org` or `yum.voxpupuli.org`, and installs with apt, dnf/yum or
+zypper. It knows Debian, Ubuntu (and derivatives such as Mint), RHEL and its
+rebuilds (Rocky, AlmaLinux, Oracle, CentOS), Fedora, Amazon Linux and SLES.
+Which distribution versions a collection has depends on Vox Pupuli's
+repositories; OpenVox 9, for example, has no EL 7 or Ubuntu 20.04 packages.
+
+The script runs on its own too, which helps when checking a new platform:
+
+```bash
+sudo sh install_openvox.sh -c openvox8 -v 8.23.1
+sh install_openvox.sh -n          # dry run: print what it would do
+```
+
+Windows guests are not installed automatically yet; use a box with OpenVox
+already on it, and set `install = false` to silence the warning.
+
+## `openvox_apply`
+
+Takes every option of Vagrant's `puppet` provisioner with the same meaning
+and defaults: `binary_path`, `facter`, `structured_facts`,
+`hiera_config_path`, `manifest_file`, `manifests_path`, `module_path`,
+`environment`, `environment_path`, `environment_variables`, `options`,
+`synced_folder_type`, `synced_folder_args`, `temp_dir` and
+`working_directory`. See the
+[Vagrant docs](https://developer.hashicorp.com/vagrant/docs/provisioning/puppet_apply).
+
+Differences from the built-in provisioner:
+
+- `temp_dir` defaults to `/tmp/vagrant-openvox`.
+- The default module path appended to `--modulepath` is
+  `/etc/puppetlabs/code/modules`, where OpenVox (and Puppet 4 and later)
+  looks, rather than the old `/etc/puppet/modules`.
+- The deprecated `nfs` setting is gone; use `synced_folder_type = "nfs"`.
+
+```ruby
+config.vm.provision "openvox_apply" do |ov|
+  ov.version           = "8.23.1"
+  ov.environment_path  = "environments"
+  ov.environment       = "production"
+  ov.hiera_config_path = "hiera.yaml"
+  ov.facter            = { "role" => "web" }
+  ov.options           = ["--verbose"]
+end
+```
+
+## `openvox_agent`
+
+Takes every option of Vagrant's `puppet_server` provisioner: `binary_path`,
+`client_cert_path`, `client_private_key_path`, `facter`, `options`,
+`puppet_node` and `puppet_server`. `server` and `node` are accepted as
+shorter names for the last two. See the
+[Vagrant docs](https://developer.hashicorp.com/vagrant/docs/provisioning/puppet_agent).
+
+The agent finds `puppet` in `/opt/puppetlabs/bin` when root's `PATH` does
+not include it, which the built-in provisioner does not.
+
+```ruby
+config.vm.provision "openvox_agent" do |ov|
+  ov.server  = "openvox.example.test"
+  ov.options = ["--verbose", "--waitforcert", "30"]
+end
+```
+
+## `openvox_install`
+
+Installs OpenVox and stops, for setups that run OpenVox some other way or
+that need an OpenVox server:
+
+```ruby
+config.vm.provision "openvox_install" do |ov|
+  ov.collection     = "openvox8"
+  ov.extra_packages = ["openvox-server"]
+end
+```
+
+## Moving from the built-in provisioners
+
+Rename the provisioner and keep the block:
+
+| Before                                        | After                                     |
+| --------------------------------------------- | ----------------------------------------- |
+| `config.vm.provision "puppet" do \|puppet\|`        | `config.vm.provision "openvox_apply" do \|puppet\|` |
+| `config.vm.provision "puppet_server" do \|puppet\|` | `config.vm.provision "openvox_agent" do \|puppet\|` |
+
+## Examples
+
+- [examples/apply](examples/apply): `puppet apply` with an environment and a
+  module, on Debian and Rocky Linux.
+- [examples/agent](examples/agent): an OpenVox server and an agent that
+  checks in with it.
+
+Both Vagrantfiles load the plugin from the checkout when it is not installed.
+
+## Development
+
+[mise](https://mise.jdx.dev/) installs the tools and runs the tasks; each
+task other than `deps` and `versions` calls the Makefile target of the same
+name, so `make <target>` works too.
+
+```bash
+mise run deps
+```
+
+| Task             | Does |
+| ---------------- | ---- |
+| `test`           | `test-unit` and `test-installer` |
+| `test-unit`      | the rspec specs, on Vagrant's own Ruby (they need Vagrant's library); rspec goes into `.gems/` |
+| `test-installer` | dry-run checks of the install script |
+| `test-integration` | brings up the examples on real VMs, checks each guest, destroys them (several minutes; not part of `test` or `release`) |
+| `lint`           | shellcheck on the shell scripts |
+| `build`          | the gem, into `pkg/` |
+| `install` / `uninstall` | the built gem into or out of Vagrant |
+| `clean`          | deletes `pkg/` and `.gems/` |
+| `versions`       | Vagrant, installed plugin and checkout versions |
+
+`test-integration` checks that `puppet apply` and the agent ran on each
+guest and that a second provision skips the install. It keeps its Vagrant
+state in `.vagrant-integration/`, so VMs you started from `examples/` are
+left alone. It takes these settings from the environment:
+
+| Variable | Default | Meaning |
+| -------- | ------- | ------- |
+| `PROVIDER` | `virtualbox` | Vagrant provider |
+| `EXAMPLES` | `apply agent` | which examples to run (a `make` variable) |
+| `OPENVOX_PIN` | unset | an older version, such as `8.33.1`; the apply test then also checks the downgrade |
+| `DEBIAN_BOX`, `ROCKY_BOX`, `BOX` | see the examples | boxes to test on |
+| `KEEP` | unset | `1` leaves the VMs running for debugging |
+
+```bash
+OPENVOX_PIN=8.33.1 mise run test-integration
+```
+
+Releasing: bump `VERSION` in
+[version.rb](lib/vagrant-openvox/version.rb), update the changelog, commit
+and push, then:
+
+```bash
+mise run release
+```
+
+That runs `check-release` (clean pushed tree, version not yet tagged or on
+RubyGems), `lint` and `test`, then `publish` (`gem push`, which asks for an
+MFA code), `tag` and `github-release` (the gem attached). Each step is also
+its own task.
+
+## License
+
+MIT

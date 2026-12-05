@@ -1,0 +1,6 @@
+.vagrant/
+.gems/
+*.gem
+pkg/
+Gemfile.lock
+.vagrant-integration/

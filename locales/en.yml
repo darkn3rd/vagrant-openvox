@@ -1,0 +1,52 @@
+en:
+  vagrant_openvox:
+    installer:
+      installing: "Installing OpenVox (collection %{collection}, version %{version})..."
+      already_installed: "OpenVox %{version} is already installed."
+      windows_skipped: |-
+        Automatic OpenVox installation is not supported on Windows guests yet.
+        Install OpenVox in the box, or set `install = false` to hide this warning.
+    apply:
+      running: "Running OpenVox apply with %{manifest}..."
+      running_env: "Running OpenVox apply with environment %{environment}..."
+    agent:
+      running: "Running OpenVox agent against %{server}..."
+      uploading_client_cert: "Uploading client certificate and private key..."
+
+    config:
+      invalid_install: "`install` must be true, false or :force, got %{value}"
+      invalid_version: "`version` must be :latest or a full version such as \"8.23.1\", got \"%{value}\""
+      invalid_collection: "`collection` must look like \"openvox8\", got \"%{value}\""
+      version_collection_mismatch: "`version` %{version} is not in `collection` %{collection}"
+      manifest_missing: |-
+        The configured manifest is missing. Please specify a path to an
+        existing manifest:
+
+        %{manifest}
+      manifests_path_missing: "The manifests path does not exist: %{path}"
+      environment_missing: |-
+        The environment folder %{environment} was not found in the
+        environment path %{environmentpath}.
+      environment_path_missing: "The environment path does not exist: %{path}"
+      module_path_missing: "The configured module path doesn't exist: %{path}"
+      no_manifest_or_environment: "Please specify either environment_path and environment (preferred) or manifests_path."
+      client_cert_and_private_key: "Both a client certificate and private key must be specified, if any."
+      client_cert_not_found: "The specified client cert path could not be found."
+      client_private_key_not_found: "The specified client private key path could not be found."
+      cert_requires_node: "`puppet_node` is required when a client cert or key is specified."
+
+    errors:
+      binary_not_found: |-
+        The `%{binary}` binary was not found on the guest, neither in root's
+        PATH nor in /opt/puppetlabs/bin. Let the provisioner install OpenVox
+        (`install = true`, the default), or set `binary_path`.
+      missing_shared_folders: |-
+        Shared folders that OpenVox requires are missing on the virtual machine.
+        This is usually due to configuration changing after the machine booted.
+        Run `vagrant reload` so the shared folders are set up and mounted.
+      install_failed: |-
+        Installing OpenVox on the guest failed (exit status %{status}).
+        The last lines of output were:
+
+        %{output}
+      unsupported_guest: "Automatic OpenVox installation is not supported on this guest."

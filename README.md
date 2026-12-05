@@ -166,11 +166,29 @@ mise run deps
 | `test`           | `test-unit` and `test-installer` |
 | `test-unit`      | the rspec specs, on Vagrant's own Ruby (they need Vagrant's library); rspec goes into `.gems/` |
 | `test-installer` | dry-run checks of the install script |
+| `test-integration` | brings up the examples on real VMs, checks each guest, destroys them (several minutes; not part of `test` or `release`) |
 | `lint`           | shellcheck on the shell scripts |
 | `build`          | the gem, into `pkg/` |
 | `install` / `uninstall` | the built gem into or out of Vagrant |
 | `clean`          | deletes `pkg/` and `.gems/` |
 | `versions`       | Vagrant, installed plugin and checkout versions |
+
+`test-integration` checks that `puppet apply` and the agent ran on each
+guest and that a second provision skips the install. It keeps its Vagrant
+state in `.vagrant-integration/`, so VMs you started from `examples/` are
+left alone. It takes these settings from the environment:
+
+| Variable | Default | Meaning |
+| -------- | ------- | ------- |
+| `PROVIDER` | `virtualbox` | Vagrant provider |
+| `EXAMPLES` | `apply agent` | which examples to run (a `make` variable) |
+| `OPENVOX_PIN` | unset | an older version, such as `8.33.1`; the apply test then also checks the downgrade |
+| `DEBIAN_BOX`, `ROCKY_BOX`, `BOX` | see the examples | boxes to test on |
+| `KEEP` | unset | `1` leaves the VMs running for debugging |
+
+```bash
+OPENVOX_PIN=8.33.1 mise run test-integration
+```
 
 Releasing: bump `VERSION` in
 [version.rb](lib/vagrant-openvox/version.rb), update the changelog, commit

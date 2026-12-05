@@ -3,7 +3,11 @@ VERSION := $(shell sed -n 's/.*VERSION = "\(.*\)".*/\1/p' lib/vagrant-openvox/ve
 TAG := v$(VERSION)
 GEM := pkg/$(NAME)-$(VERSION).gem
 SOURCES := $(NAME).gemspec README.md CHANGELOG.md LICENSE $(shell find lib locales -type f)
-SCRIPTS := lib/vagrant-openvox/scripts/install_openvox.sh test/installer/run.sh
+SCRIPTS := lib/vagrant-openvox/scripts/install_openvox.sh test/installer/run.sh \
+	test/integration/run.sh
+
+# Examples brought up by test-integration, on real VMs.
+EXAMPLES ?= apply agent
 
 # The specs need Vagrant's library, so they run on Vagrant's own Ruby with
 # rspec installed into .gems/.
@@ -13,7 +17,7 @@ GEMS := $(CURDIR)/.gems
 GEM_ENV := GEM_HOME=$(GEMS) GEM_PATH=$(GEMS):/opt/vagrant/embedded/gems
 RSPEC := $(GEMS)/bin/rspec
 
-.PHONY: test test-unit test-installer lint build install uninstall clean \
+.PHONY: test test-unit test-installer test-integration lint build install uninstall clean \
 	check-release publish tag github-release release
 
 test: test-unit test-installer
@@ -23,6 +27,10 @@ test-unit: $(RSPEC)
 
 test-installer:
 	sh test/installer/run.sh
+
+# Takes several minutes and needs a provider; not part of test or release.
+test-integration:
+	sh test/integration/run.sh $(EXAMPLES)
 
 $(RSPEC):
 	$(GEM_ENV) $(VAGRANT_GEM) install rspec --no-document

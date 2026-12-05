@@ -33,6 +33,10 @@ run = "make test-unit"
 description = "Run the install-script dry-run checks"
 run = "make test-installer"
 
+[tasks.test-integration]
+description = "Bring up the examples on real VMs, check them, destroy them"
+run = "make test-integration"
+
 [tasks.lint]
 description = "Check the shell scripts with shellcheck"
 run = "make lint"

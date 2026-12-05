@@ -1,0 +1,35 @@
+# -*- mode: ruby -*-
+# Runs `puppet apply` with OpenVox on two guests, installing OpenVox first.
+#
+#   vagrant up
+#
+# Change the box names to ones you have. Without the plugin installed, this
+# Vagrantfile loads it from this checkout.
+
+unless Vagrant.has_plugin?("vagrant-openvox")
+  $LOAD_PATH.unshift(File.expand_path("../../lib", __dir__))
+  require "vagrant-openvox"
+end
+
+GUESTS = {
+  "debian" => ENV.fetch("DEBIAN_BOX", "hako/debian-13"),
+  "rocky"  => ENV.fetch("ROCKY_BOX", "hako/rockylinux-10"),
+}.freeze
+
+Vagrant.configure("2") do |config|
+  GUESTS.each do |name, box|
+    config.vm.define name do |node|
+      node.vm.box      = box
+      node.vm.hostname = "#{name}.openvox.test"
+
+      node.vm.provision "openvox_apply" do |ov|
+        ov.collection       = "openvox8"     # or openvox7, openvox9
+        ov.version          = ENV.fetch("OPENVOX_VERSION", "latest") # or "8.23.1"
+        ov.environment_path = "environments"
+        ov.environment      = "production"
+        ov.facter           = { "vagrant_role" => "demo" }
+        ov.options          = ["--verbose"]
+      end
+    end
+  end
+end

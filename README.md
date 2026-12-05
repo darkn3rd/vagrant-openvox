@@ -153,22 +153,37 @@ Both Vagrantfiles load the plugin from the checkout when it is not installed.
 
 ## Development
 
-The unit tests need Vagrant's library. With Vagrant installed from the
-official package, run them with Vagrant's own Ruby:
+[mise](https://mise.jdx.dev/) installs the tools and runs the tasks; each
+task other than `deps` and `versions` calls the Makefile target of the same
+name, so `make <target>` works too.
 
 ```bash
-GEM_HOME=$PWD/.gems GEM_PATH=$PWD/.gems:/opt/vagrant/embedded/gems /opt/vagrant/embedded/bin/gem install rspec
+mise run deps
 ```
+
+| Task             | Does |
+| ---------------- | ---- |
+| `test`           | `test-unit` and `test-installer` |
+| `test-unit`      | the rspec specs, on Vagrant's own Ruby (they need Vagrant's library); rspec goes into `.gems/` |
+| `test-installer` | dry-run checks of the install script |
+| `lint`           | shellcheck on the shell scripts |
+| `build`          | the gem, into `pkg/` |
+| `install` / `uninstall` | the built gem into or out of Vagrant |
+| `clean`          | deletes `pkg/` and `.gems/` |
+| `versions`       | Vagrant, installed plugin and checkout versions |
+
+Releasing: bump `VERSION` in
+[version.rb](lib/vagrant-openvox/version.rb), update the changelog, commit
+and push, then:
 
 ```bash
-GEM_HOME=$PWD/.gems GEM_PATH=$PWD/.gems:/opt/vagrant/embedded/gems /opt/vagrant/embedded/bin/ruby .gems/bin/rspec spec
+mise run release
 ```
 
-The installer script has its own dry-run checks:
-
-```bash
-sh test/installer/run.sh
-```
+That runs `check-release` (clean pushed tree, version not yet tagged or on
+RubyGems), `lint` and `test`, then `publish` (`gem push`, which asks for an
+MFA code), `tag` and `github-release` (the gem attached). Each step is also
+its own task.
 
 ## License
 

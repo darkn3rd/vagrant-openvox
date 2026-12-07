@@ -3,7 +3,7 @@ VERSION := $(shell sed -n 's/.*VERSION = "\(.*\)".*/\1/p' lib/vagrant-openvox/ve
 TAG := v$(VERSION)
 GEM := pkg/$(NAME)-$(VERSION).gem
 SOURCES := $(NAME).gemspec README.md CHANGELOG.md LICENSE $(shell find lib locales -type f)
-SCRIPTS := lib/vagrant-openvox/scripts/install_openvox.sh test/installer/run.sh \
+SCRIPTS := lib/vagrant-openvox/scripts/install_openvox.sh scripts/doctor.sh test/installer/run.sh \
 	test/integration/run.sh
 
 # Examples brought up by test-integration, on real VMs.

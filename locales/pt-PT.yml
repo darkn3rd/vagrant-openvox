@@ -1,0 +1,48 @@
+pt-PT:
+  vagrant_openvox:
+    installer:
+      installing: "A instalar o OpenVox (coleção %{collection}, versão %{version})..."
+      already_installed: "O OpenVox %{version} já está instalado."
+      windows_skipped: |-
+        A instalação automática do OpenVox ainda não é suportada em sistemas convidados Windows.
+        Instale o OpenVox na box do Vagrant ou defina `install = false` para ocultar este aviso.
+    apply:
+      running: "A executar o OpenVox apply com o manifesto %{manifest}..."
+      running_env: "A executar o OpenVox apply com o ambiente %{environment}..."
+    agent:
+      running: "A executar o agente do OpenVox com o servidor %{server}..."
+      uploading_client_cert: "A enviar o certificado de cliente e a chave privada..."
+
+    config:
+      invalid_install: "`install` tem de ser true, false ou :force. Valor recebido: %{value}."
+      invalid_version: "`version` tem de ser :latest ou um número de versão completo, como «8.23.1». Valor recebido: «%{value}»."
+      invalid_collection: "`collection` tem de ser um nome de coleção, como «openvox8». Valor recebido: «%{value}»."
+      version_collection_mismatch: "A versão %{version} indicada em `version` não pertence à coleção %{collection} indicada em `collection`."
+      manifest_missing: |-
+        Não foi possível encontrar o manifesto configurado. Indique o caminho de um manifesto existente:
+
+        %{manifest}
+      manifests_path_missing: "O caminho dos manifestos não existe: %{path}"
+      environment_missing: "Não foi possível encontrar a pasta do ambiente %{environment} no caminho %{environmentpath}."
+      environment_path_missing: "O caminho dos ambientes não existe: %{path}"
+      module_path_missing: "O caminho configurado para os módulos não existe: %{path}"
+      no_manifest_or_environment: "Indique `environment_path` e `environment` (opção recomendada) ou indique `manifests_path`."
+      client_cert_and_private_key: "Se indicar um certificado de cliente ou uma chave privada, tem de fornecer ambos."
+      client_cert_not_found: "Não foi possível encontrar o caminho indicado para o certificado de cliente."
+      client_private_key_not_found: "Não foi possível encontrar o caminho indicado para a chave privada do cliente."
+      cert_requires_node: "`puppet_node` é obrigatório se indicar um certificado de cliente ou uma chave privada."
+
+    errors:
+      binary_not_found: |-
+        O executável `%{binary}` não foi encontrado no sistema convidado, nem no PATH de root nem em /opt/puppetlabs/bin.
+        Deixe que o provisionador instale o OpenVox (`install = true`, o valor predefinido) ou defina `binary_path`.
+      missing_shared_folders: |-
+        Faltam na máquina virtual as pastas partilhadas de que o OpenVox precisa.
+        Isto costuma acontecer quando a configuração é alterada após o arranque da máquina.
+        Execute `vagrant reload` para configurar e montar as pastas partilhadas.
+      install_failed: |-
+        A instalação do OpenVox no sistema convidado falhou (código de saída %{status}).
+        Últimas linhas da saída:
+
+        %{output}
+      unsupported_guest: "A instalação automática do OpenVox não é suportada neste sistema convidado."

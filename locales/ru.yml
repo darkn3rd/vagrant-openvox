@@ -1,0 +1,48 @@
+ru:
+  vagrant_openvox:
+    installer:
+      installing: "Установка OpenVox (коллекция %{collection}, версия %{version})..."
+      already_installed: "OpenVox %{version} уже установлен."
+      windows_skipped: |-
+        Автоматическая установка OpenVox в гостевых системах Windows пока не поддерживается.
+        Установите OpenVox в образ Vagrant или задайте `install = false`, чтобы скрыть это предупреждение.
+    apply:
+      running: "Запуск OpenVox apply с манифестом %{manifest}..."
+      running_env: "Запуск OpenVox apply в окружении %{environment}..."
+    agent:
+      running: "Запуск агента OpenVox для подключения к серверу %{server}..."
+      uploading_client_cert: "Загрузка клиентского сертификата и закрытого ключа..."
+
+    config:
+      invalid_install: "Параметр `install` должен иметь значение true, false или :force. Указано: %{value}."
+      invalid_version: "Параметр `version` должен иметь значение :latest или содержать полный номер версии, например «8.23.1». Указано: «%{value}»."
+      invalid_collection: "В параметре `collection` нужно указать имя коллекции, например «openvox8». Указано: «%{value}»."
+      version_collection_mismatch: "Версия %{version}, указанная в `version`, не входит в коллекцию %{collection}, указанную в `collection`."
+      manifest_missing: |-
+        Настроенный манифест не найден. Укажите путь к существующему манифесту:
+
+        %{manifest}
+      manifests_path_missing: "Путь к манифестам не существует: %{path}"
+      environment_missing: "Каталог окружения %{environment} не найден по пути %{environmentpath}."
+      environment_path_missing: "Путь к окружениям не существует: %{path}"
+      module_path_missing: "Указанный путь к модулям не существует: %{path}"
+      no_manifest_or_environment: "Укажите `environment_path` и `environment` (рекомендуется) либо `manifests_path`."
+      client_cert_and_private_key: "Если вы указываете клиентский сертификат или закрытый ключ, укажите оба."
+      client_cert_not_found: "Указанный путь к клиентскому сертификату не найден."
+      client_private_key_not_found: "Указанный путь к закрытому ключу клиента не найден."
+      cert_requires_node: "При указании клиентского сертификата или закрытого ключа необходимо задать `puppet_node`."
+
+    errors:
+      binary_not_found: |-
+        Исполняемый файл `%{binary}` не найден в гостевой системе ни в каталогах из PATH пользователя root, ни в /opt/puppetlabs/bin.
+        Используйте значение по умолчанию `install = true`, чтобы средство настройки установило OpenVox, или задайте `binary_path`.
+      missing_shared_folders: |-
+        На виртуальной машине отсутствуют общие папки, необходимые OpenVox.
+        Обычно это происходит, если конфигурация изменилась после запуска машины.
+        Выполните `vagrant reload`, чтобы настроить и смонтировать общие папки.
+      install_failed: |-
+        Не удалось установить OpenVox в гостевой системе (код завершения %{status}).
+        Последние строки вывода:
+
+        %{output}
+      unsupported_guest: "Автоматическая установка OpenVox в этой гостевой системе не поддерживается."

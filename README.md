@@ -150,16 +150,26 @@ Rename the provisioner and keep the block:
   checks in with it.
 
 Both Vagrantfiles load the plugin from the checkout when it is not installed.
+Their Debian guests default to [CloudSOE Debian 13](https://cloudsoe.com/repository/vagrant/debian-13)
+and use the publisher’s box metadata URL.
+The apply example uses [official Rocky Linux 9 x86_64 boxes](https://download.rockylinux.org/pub/rocky/9/images/x86_64/)
+for VirtualBox and libvirt. It uploads the Rocky guest’s manifests over SSH
+so VirtualBox Guest Additions aren’t needed.
 
 ## Development
 
-[mise](https://mise.jdx.dev/) installs the tools and runs the tasks; each
-task other than `deps` and `versions` calls the Makefile target of the same
-name, so `make <target>` works too.
+[mise](https://mise.jdx.dev/) installs the tools and runs the tasks. Most
+development tasks select `Makefile.win` on Windows and `Makefile` elsewhere.
+The installer and integration tests also have standalone PowerShell runners.
 
 ```bash
 mise run deps
 ```
+
+`mise run doctor` checks development tools and the default VirtualBox provider
+on POSIX and Windows. It prints fixes for missing tools and returns a failure
+status when a required check fails. Use `mise run --skip-tools doctor` to
+diagnose missing tools before mise installs them.
 
 | Task             | Does |
 | ---------------- | ---- |
@@ -181,7 +191,7 @@ left alone. It takes these settings from the environment:
 | Variable | Default | Meaning |
 | -------- | ------- | ------- |
 | `PROVIDER` | `virtualbox` | Vagrant provider |
-| `EXAMPLES` | `apply agent` | which examples to run (a `make` variable) |
+| `EXAMPLES` | `apply agent` | which examples to run (a `make` variable, or pass the example names to `mise run test-integration`) |
 | `OPENVOX_PIN` | unset | an older version, such as `8.33.1`; the apply test then also checks the downgrade |
 | `DEBIAN_BOX`, `ROCKY_BOX`, `BOX` | see the examples | boxes to test on |
 | `KEEP` | unset | `1` leaves the VMs running for debugging |
@@ -189,6 +199,30 @@ left alone. It takes these settings from the environment:
 ```bash
 OPENVOX_PIN=8.33.1 mise run test-integration
 ```
+
+On Windows, use the same mise tasks or call the PowerShell runners directly:
+
+```powershell
+.\test\installer\run.ps1
+.\test\integration\run.ps1 apply
+```
+
+The installer runner needs a POSIX shell because it tests the same Linux
+installer and fixtures as the shell runner. It can use Git for Windows or
+another shell specified with `-Shell`. The integration runner uses Windows
+Vagrant directly. Omit `apply` to run both examples, or pass `agent` to run
+the server and agent example only.
+
+To use GNU Make directly on Windows:
+
+```powershell
+make -f Makefile.win test
+make -f Makefile.win test-integration EXAMPLES=apply
+make -f Makefile.win build
+```
+
+The Windows Makefile uses Vagrant’s embedded Ruby. Set `VAGRANT_EMBEDDED` to
+Vagrant’s `embedded` directory if Vagrant is installed in a custom location.
 
 Releasing: bump `VERSION` in
 [version.rb](lib/vagrant-openvox/version.rb), update the changelog, commit

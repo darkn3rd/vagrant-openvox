@@ -1,0 +1,48 @@
+nl:
+  vagrant_openvox:
+    installer:
+      installing: "OpenVox wordt geïnstalleerd (collectie %{collection}, versie %{version})..."
+      already_installed: "OpenVox %{version} is al geïnstalleerd."
+      windows_skipped: |-
+        Automatische installatie van OpenVox wordt nog niet ondersteund op Windows-gastsystemen.
+        Installeer OpenVox in de Vagrant-box of stel `install = false` in om deze waarschuwing te verbergen.
+    apply:
+      running: "OpenVox apply wordt uitgevoerd met manifest %{manifest}..."
+      running_env: "OpenVox apply wordt uitgevoerd met omgeving %{environment}..."
+    agent:
+      running: "De OpenVox-agent wordt uitgevoerd met server %{server}..."
+      uploading_client_cert: "Het clientcertificaat en de privésleutel worden geüpload..."
+
+    config:
+      invalid_install: "`install` moet true, false of :force zijn. Opgegeven waarde: %{value}."
+      invalid_version: '`version` moet :latest of een volledig versienummer zoals "8.23.1" zijn. Opgegeven waarde: "%{value}".'
+      invalid_collection: '`collection` moet een collectienaam zoals "openvox8" zijn. Opgegeven waarde: "%{value}".'
+      version_collection_mismatch: "De bij `version` opgegeven versie %{version} zit niet in de bij `collection` opgegeven collectie %{collection}."
+      manifest_missing: |-
+        Het ingestelde manifest is niet gevonden. Geef het pad naar een bestaand manifest op:
+
+        %{manifest}
+      manifests_path_missing: "Het pad naar de manifesten bestaat niet: %{path}"
+      environment_missing: "De map voor omgeving %{environment} is niet gevonden in het omgevingspad %{environmentpath}."
+      environment_path_missing: "Het omgevingspad bestaat niet: %{path}"
+      module_path_missing: "Het ingestelde pad naar de modules bestaat niet: %{path}"
+      no_manifest_or_environment: "Geef `environment_path` en `environment` op (aanbevolen), of geef `manifests_path` op."
+      client_cert_and_private_key: "Als u een clientcertificaat of privésleutel opgeeft, moet u beide opgeven."
+      client_cert_not_found: "Het opgegeven pad naar het clientcertificaat is niet gevonden."
+      client_private_key_not_found: "Het opgegeven pad naar de privésleutel van de client is niet gevonden."
+      cert_requires_node: "`puppet_node` is verplicht als u een clientcertificaat of privésleutel opgeeft."
+
+    errors:
+      binary_not_found: |-
+        Het uitvoerbare bestand `%{binary}` is op het gastsysteem niet gevonden in het PATH van root of in /opt/puppetlabs/bin.
+        Laat de provisioner OpenVox installeren (`install = true`, de standaardwaarde) of stel `binary_path` in.
+      missing_shared_folders: |-
+        Gedeelde mappen die OpenVox nodig heeft, ontbreken op de virtuele machine.
+        Dit komt meestal doordat de configuratie is gewijzigd nadat de machine is opgestart.
+        Voer `vagrant reload` uit om de gedeelde mappen in te stellen en aan te koppelen.
+      install_failed: |-
+        De installatie van OpenVox op het gastsysteem is mislukt (afsluitcode %{status}).
+        Laatste regels van de uitvoer:
+
+        %{output}
+      unsupported_guest: "Automatische installatie van OpenVox wordt op dit gastsysteem niet ondersteund."

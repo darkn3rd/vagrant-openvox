@@ -1,0 +1,48 @@
+zh-CN:
+  vagrant_openvox:
+    installer:
+      installing: "正在安装 OpenVox（软件包集合 %{collection}，版本 %{version}）……"
+      already_installed: "已安装 OpenVox %{version}。"
+      windows_skipped: |-
+        Windows 客户机暂不支持自动安装 OpenVox。
+        请在 Vagrant box 中安装 OpenVox，或设置 `install = false` 以隐藏此警告。
+    apply:
+      running: "正在使用清单 %{manifest} 运行 OpenVox apply……"
+      running_env: "正在使用环境 %{environment} 运行 OpenVox apply……"
+    agent:
+      running: "正在运行 OpenVox 代理以连接服务器 %{server}……"
+      uploading_client_cert: "正在上传客户端证书和私钥……"
+
+    config:
+      invalid_install: "`install` 必须为 true、false 或 :force。指定的值：%{value}"
+      invalid_version: "`version` 必须为 :latest 或完整的版本号，例如“8.23.1”。指定的值：%{value}"
+      invalid_collection: "`collection` 必须是类似“openvox8”的名称。指定的值：%{value}"
+      version_collection_mismatch: "`version` 指定的版本 %{version} 不属于 `collection` 指定的软件包集合 %{collection}。"
+      manifest_missing: |-
+        找不到已配置的清单。请指定现有清单的路径：
+
+        %{manifest}
+      manifests_path_missing: "清单目录不存在：%{path}"
+      environment_missing: "在环境路径 %{environmentpath} 中找不到环境目录 %{environment}。"
+      environment_path_missing: "环境路径不存在：%{path}"
+      module_path_missing: "配置的模块路径不存在：%{path}"
+      no_manifest_or_environment: "请同时指定 `environment_path` 和 `environment`（推荐），或指定 `manifests_path`。"
+      client_cert_and_private_key: "如果指定客户端证书或私钥，则两者都必须指定。"
+      client_cert_not_found: "找不到指定的客户端证书路径。"
+      client_private_key_not_found: "找不到指定的客户端私钥路径。"
+      cert_requires_node: "指定客户端证书或私钥时，必须设置 `puppet_node`。"
+
+    errors:
+      binary_not_found: |-
+        在客户机的 root 用户 PATH 和 /opt/puppetlabs/bin 中均找不到可执行文件 `%{binary}`。
+        请使用默认值 `install = true`，让配置程序安装 OpenVox，或设置 `binary_path`。
+      missing_shared_folders: |-
+        虚拟机缺少 OpenVox 所需的共享文件夹。
+        通常是因为虚拟机启动后更改了配置。
+        请运行 `vagrant reload` 来配置并挂载共享文件夹。
+      install_failed: |-
+        在客户机上安装 OpenVox 失败（退出状态 %{status}）。
+        输出的最后几行：
+
+        %{output}
+      unsupported_guest: "此客户机不支持自动安装 OpenVox。"

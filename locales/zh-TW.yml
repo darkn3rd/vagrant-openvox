@@ -1,0 +1,48 @@
+zh-TW:
+  vagrant_openvox:
+    installer:
+      installing: "正在安裝 OpenVox（套件集合 %{collection}，版本 %{version}）……"
+      already_installed: "已安裝 OpenVox %{version}。"
+      windows_skipped: |-
+        Windows 客體系統尚不支援自動安裝 OpenVox。
+        請在 Vagrant box 中安裝 OpenVox，或設定 `install = false` 以隱藏此警告。
+    apply:
+      running: "正在使用資訊清單 %{manifest} 執行 OpenVox apply……"
+      running_env: "正在使用環境 %{environment} 執行 OpenVox apply……"
+    agent:
+      running: "正在執行 OpenVox 代理程式以連線至伺服器 %{server}……"
+      uploading_client_cert: "正在上傳用戶端憑證和私密金鑰……"
+
+    config:
+      invalid_install: "`install` 必須是 true、false 或 :force。指定值：%{value}"
+      invalid_version: "`version` 必須是 :latest 或完整的版本號碼，例如「8.23.1」。指定值：%{value}"
+      invalid_collection: "`collection` 必須是類似「openvox8」的名稱。指定值：%{value}"
+      version_collection_mismatch: "`version` 指定的版本 %{version} 不在 `collection` 指定的套件集合 %{collection} 中。"
+      manifest_missing: |-
+        找不到設定的資訊清單。請指定現有資訊清單的路徑：
+
+        %{manifest}
+      manifests_path_missing: "資訊清單目錄不存在：%{path}"
+      environment_missing: "在環境路徑 %{environmentpath} 中找不到環境目錄 %{environment}。"
+      environment_path_missing: "環境路徑不存在：%{path}"
+      module_path_missing: "設定的模組路徑不存在：%{path}"
+      no_manifest_or_environment: "請同時指定 `environment_path` 和 `environment`（建議），或指定 `manifests_path`。"
+      client_cert_and_private_key: "若要指定用戶端憑證或私密金鑰，兩者都必須指定。"
+      client_cert_not_found: "找不到指定的用戶端憑證路徑。"
+      client_private_key_not_found: "找不到指定的用戶端私密金鑰路徑。"
+      cert_requires_node: "指定用戶端憑證或私密金鑰時，必須設定 `puppet_node`。"
+
+    errors:
+      binary_not_found: |-
+        在客體系統的 root 使用者 PATH 和 /opt/puppetlabs/bin 中都找不到執行檔 `%{binary}`。
+        請使用預設值 `install = true`，讓佈建程式安裝 OpenVox，或設定 `binary_path`。
+      missing_shared_folders: |-
+        虛擬機器缺少 OpenVox 所需的共用資料夾。
+        這通常是因為虛擬機器啟動後變更了設定。
+        請執行 `vagrant reload` 以設定並掛載共用資料夾。
+      install_failed: |-
+        無法在客體系統上安裝 OpenVox（結束狀態 %{status}）。
+        輸出的最後幾行：
+
+        %{output}
+      unsupported_guest: "此客體系統不支援自動安裝 OpenVox。"

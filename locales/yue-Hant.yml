@@ -1,0 +1,48 @@
+yue-Hant:
+  vagrant_openvox:
+    installer:
+      installing: "安裝緊 OpenVox（套件集合 %{collection}，版本 %{version}）……"
+      already_installed: "OpenVox %{version} 已經裝好。"
+      windows_skipped: |-
+        Windows 客體系統暫時未支援自動安裝 OpenVox。
+        請喺 Vagrant box 入面裝 OpenVox，或者將 `install` 設為 false，隱藏呢個警告。
+    apply:
+      running: "用緊清單 %{manifest} 執行 OpenVox apply……"
+      running_env: "用緊環境 %{environment} 執行 OpenVox apply……"
+    agent:
+      running: "執行緊 OpenVox 代理程式，連去伺服器 %{server}……"
+      uploading_client_cert: "上載緊客戶端證書同私密金鑰……"
+
+    config:
+      invalid_install: "`install` 一定要係 true、false 或者 :force。你指定嘅值：%{value}"
+      invalid_version: "`version` 一定要係 :latest 或者完整版本號，好似「8.23.1」。你指定嘅值：%{value}"
+      invalid_collection: "`collection` 一定要係好似「openvox8」咁嘅名。你指定嘅值：%{value}"
+      version_collection_mismatch: "`version` 指定嘅版本 %{version} 唔喺 `collection` 指定嘅套件集合 %{collection} 入面。"
+      manifest_missing: |-
+        搵唔到設定好嘅清單。請指定一個已存在嘅清單路徑：
+
+        %{manifest}
+      manifests_path_missing: "清單目錄唔存在：%{path}"
+      environment_missing: "喺環境路徑 %{environmentpath} 入面搵唔到環境目錄 %{environment}。"
+      environment_path_missing: "環境路徑唔存在：%{path}"
+      module_path_missing: "設定好嘅模組路徑唔存在：%{path}"
+      no_manifest_or_environment: "請同時指定 `environment_path` 同 `environment`（建議），或者指定 `manifests_path`。"
+      client_cert_and_private_key: "如果你指定客戶端證書或者私密金鑰，就兩樣都要指定。"
+      client_cert_not_found: "搵唔到你指定嘅客戶端證書路徑。"
+      client_private_key_not_found: "搵唔到你指定嘅客戶端私密金鑰路徑。"
+      cert_requires_node: "指定客戶端證書或者私密金鑰嗰陣，一定要設定 `puppet_node`。"
+
+    errors:
+      binary_not_found: |-
+        喺客體系統嘅 root 使用者 PATH 同 /opt/puppetlabs/bin 入面都搵唔到可執行檔 `%{binary}`。
+        請用預設值 `install = true`，等佈建程式安裝 OpenVox，或者設定 `binary_path`。
+      missing_shared_folders: |-
+        虛擬機冇 OpenVox 所需嘅共用資料夾。
+        通常係因為開咗虛擬機之後改過設定。
+        請執行 `vagrant reload`，設定同掛載共用資料夾。
+      install_failed: |-
+        喺客體系統安裝 OpenVox 失敗（結束狀態 %{status}）。
+        輸出最後幾行：
+
+        %{output}
+      unsupported_guest: "呢個客體系統唔支援自動安裝 OpenVox。"

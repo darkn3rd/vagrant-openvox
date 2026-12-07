@@ -11,7 +11,7 @@ module VagrantPlugins
       DESC
 
       def self.setup_i18n
-        I18n.load_path << File.expand_path("../../locales/en.yml", __dir__)
+        I18n.load_path.concat(Dir.glob(File.expand_path("../../locales/*.yml", __dir__)))
         I18n.reload!
       end
 

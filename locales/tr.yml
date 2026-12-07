@@ -1,0 +1,48 @@
+tr:
+  vagrant_openvox:
+    installer:
+      installing: "OpenVox kuruluyor (koleksiyon %{collection}, sürüm %{version})..."
+      already_installed: "OpenVox %{version} zaten kurulu."
+      windows_skipped: |-
+        Windows konuk sistemlerinde otomatik OpenVox kurulumu henüz desteklenmiyor.
+        OpenVox’u Vagrant imajına kurun veya bu uyarıyı gizlemek için `install = false` olarak ayarlayın.
+    apply:
+      running: "OpenVox apply, %{manifest} manifest dosyasıyla çalıştırılıyor..."
+      running_env: "OpenVox apply, %{environment} ortamında çalıştırılıyor..."
+    agent:
+      running: "OpenVox aracısı %{server} sunucusuna bağlanmak için çalıştırılıyor..."
+      uploading_client_cert: "İstemci sertifikası ve özel anahtar yükleniyor..."
+
+    config:
+      invalid_install: "`install` değeri true, false veya :force olmalıdır. Girilen değer: %{value}."
+      invalid_version: "`version` değeri :latest veya “8.23.1” gibi tam bir sürüm numarası olmalıdır. Girilen değer: “%{value}”."
+      invalid_collection: "`collection` değeri “openvox8” gibi bir koleksiyon adı olmalıdır. Girilen değer: “%{value}”."
+      version_collection_mismatch: "`version` ile belirtilen %{version} sürümü, `collection` ile belirtilen %{collection} koleksiyonunda yer almıyor."
+      manifest_missing: |-
+        Yapılandırılan manifest dosyası bulunamadı. Var olan bir manifest dosyasının yolunu belirtin:
+
+        %{manifest}
+      manifests_path_missing: "Manifest dosyalarının yolu mevcut değil: %{path}"
+      environment_missing: "%{environment} ortamının dizini %{environmentpath} yolunda bulunamadı."
+      environment_path_missing: "Ortamların yolu mevcut değil: %{path}"
+      module_path_missing: "Modüller için yapılandırılan yol mevcut değil: %{path}"
+      no_manifest_or_environment: "`environment_path` ve `environment` ayarlarını birlikte (önerilen) veya `manifests_path` ayarını belirtin."
+      client_cert_and_private_key: "İstemci sertifikası veya özel anahtar belirtirseniz ikisini de sağlamanız gerekir."
+      client_cert_not_found: "İstemci sertifikası için belirtilen yol bulunamadı."
+      client_private_key_not_found: "İstemcinin özel anahtarı için belirtilen yol bulunamadı."
+      cert_requires_node: "İstemci sertifikası veya özel anahtar belirtildiğinde `puppet_node` zorunludur."
+
+    errors:
+      binary_not_found: |-
+        Konuk sistemde `%{binary}` çalıştırılabilir dosyası ne root kullanıcısının PATH dizinlerinde ne de /opt/puppetlabs/bin dizininde bulundu.
+        OpenVox’u yapılandırma aracının kurması için varsayılan `install = true` ayarını kullanın veya `binary_path` değerini belirtin.
+      missing_shared_folders: |-
+        OpenVox’un gerektirdiği paylaşılan klasörler sanal makinede eksik.
+        Bu durum genellikle makine başlatıldıktan sonra yapılandırma değiştirildiğinde ortaya çıkar.
+        Paylaşılan klasörleri yapılandırıp bağlamak için `vagrant reload` komutunu çalıştırın.
+      install_failed: |-
+        Konuk sisteme OpenVox kurulamadı (çıkış kodu %{status}).
+        Çıktının son satırları:
+
+        %{output}
+      unsupported_guest: "Bu konuk sistemde otomatik OpenVox kurulumu desteklenmiyor."

@@ -1,0 +1,48 @@
+el:
+  vagrant_openvox:
+    installer:
+      installing: "Γίνεται εγκατάσταση του OpenVox (συλλογή %{collection}, έκδοση %{version})..."
+      already_installed: "Το OpenVox %{version} είναι ήδη εγκατεστημένο."
+      windows_skipped: |-
+        Η αυτόματη εγκατάσταση του OpenVox δεν υποστηρίζεται ακόμη σε φιλοξενούμενα συστήματα Windows.
+        Εγκαταστήστε το OpenVox στην εικόνα του Vagrant ή ορίστε `install = false` για να αποκρύψετε αυτή την προειδοποίηση.
+    apply:
+      running: "Εκτελείται το OpenVox apply με το manifest %{manifest}..."
+      running_env: "Εκτελείται το OpenVox apply στο περιβάλλον %{environment}..."
+    agent:
+      running: "Εκτελείται ο πράκτορας OpenVox για τον διακομιστή %{server}..."
+      uploading_client_cert: "Μεταφορτώνονται το πιστοποιητικό πελάτη και το ιδιωτικό κλειδί..."
+
+    config:
+      invalid_install: "Η ρύθμιση `install` πρέπει να έχει την τιμή true, false ή :force. Τιμή που δόθηκε: %{value}."
+      invalid_version: "Η ρύθμιση `version` πρέπει να έχει την τιμή :latest ή έναν πλήρη αριθμό έκδοσης, όπως «8.23.1». Τιμή που δόθηκε: «%{value}»."
+      invalid_collection: "Η ρύθμιση `collection` πρέπει να περιέχει ένα όνομα συλλογής, όπως «openvox8». Τιμή που δόθηκε: «%{value}»."
+      version_collection_mismatch: "Η έκδοση %{version} που ορίστηκε στο `version` δεν ανήκει στη συλλογή %{collection} που ορίστηκε στο `collection`."
+      manifest_missing: |-
+        Το manifest που ορίστηκε δεν βρέθηκε. Καθορίστε τη διαδρομή προς ένα υπάρχον manifest:
+
+        %{manifest}
+      manifests_path_missing: "Η διαδρομή προς τα manifest δεν υπάρχει: %{path}"
+      environment_missing: "Ο κατάλογος του περιβάλλοντος %{environment} δεν βρέθηκε στη διαδρομή %{environmentpath}."
+      environment_path_missing: "Η διαδρομή προς τα περιβάλλοντα δεν υπάρχει: %{path}"
+      module_path_missing: "Η διαδρομή που ορίστηκε για τις λειτουργικές μονάδες δεν υπάρχει: %{path}"
+      no_manifest_or_environment: "Ορίστε τα `environment_path` και `environment` (συνιστάται) ή ορίστε το `manifests_path`."
+      client_cert_and_private_key: "Αν ορίσετε πιστοποιητικό πελάτη ή ιδιωτικό κλειδί, πρέπει να δώσετε και τα δύο."
+      client_cert_not_found: "Η διαδρομή που ορίστηκε για το πιστοποιητικό πελάτη δεν βρέθηκε."
+      client_private_key_not_found: "Η διαδρομή που ορίστηκε για το ιδιωτικό κλειδί του πελάτη δεν βρέθηκε."
+      cert_requires_node: "Η ρύθμιση `puppet_node` είναι υποχρεωτική όταν ορίζετε πιστοποιητικό πελάτη ή ιδιωτικό κλειδί."
+
+    errors:
+      binary_not_found: |-
+        Το εκτελέσιμο αρχείο `%{binary}` δεν βρέθηκε στο φιλοξενούμενο σύστημα, ούτε στο PATH του χρήστη root ούτε στον κατάλογο /opt/puppetlabs/bin.
+        Χρησιμοποιήστε την προεπιλογή `install = true` για να αναλάβει ο μηχανισμός προετοιμασίας την εγκατάσταση του OpenVox ή ορίστε το `binary_path`.
+      missing_shared_folders: |-
+        Από την εικονική μηχανή λείπουν οι κοινόχρηστοι φάκελοι που χρειάζεται το OpenVox.
+        Αυτό συμβαίνει συνήθως όταν αλλάζει η διαμόρφωση μετά την εκκίνηση της μηχανής.
+        Εκτελέστε `vagrant reload` για να ρυθμίσετε και να προσαρτήσετε τους κοινόχρηστους φακέλους.
+      install_failed: |-
+        Η εγκατάσταση του OpenVox στο φιλοξενούμενο σύστημα απέτυχε (κωδικός εξόδου %{status}).
+        Τελευταίες γραμμές της εξόδου:
+
+        %{output}
+      unsupported_guest: "Η αυτόματη εγκατάσταση του OpenVox δεν υποστηρίζεται σε αυτό το φιλοξενούμενο σύστημα."

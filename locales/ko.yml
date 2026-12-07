@@ -1,0 +1,48 @@
+ko:
+  vagrant_openvox:
+    installer:
+      installing: "OpenVox를 설치하는 중입니다(컬렉션 %{collection}, 버전 %{version})..."
+      already_installed: "OpenVox %{version}이(가) 이미 설치되어 있습니다."
+      windows_skipped: |-
+        Windows 게스트에서는 아직 OpenVox 자동 설치를 지원하지 않습니다.
+        Vagrant 박스에 OpenVox를 설치하거나 `install = false`로 설정하여 이 경고를 숨기세요.
+    apply:
+      running: "매니페스트 %{manifest}(으)로 OpenVox apply를 실행하는 중입니다..."
+      running_env: "환경 %{environment}에서 OpenVox apply를 실행하는 중입니다..."
+    agent:
+      running: "서버 %{server}에 대해 OpenVox 에이전트를 실행하는 중입니다..."
+      uploading_client_cert: "클라이언트 인증서와 개인 키를 업로드하는 중입니다..."
+
+    config:
+      invalid_install: "`install`에는 true, false 또는 :force를 지정해야 합니다. 지정한 값: %{value}"
+      invalid_version: "`version`에는 :latest 또는 8.23.1과 같은 전체 버전 번호를 지정해야 합니다. 지정한 값: %{value}"
+      invalid_collection: "`collection`에는 openvox8과 같은 이름을 지정해야 합니다. 지정한 값: %{value}"
+      version_collection_mismatch: "`version`에 지정한 버전 %{version}은(는) `collection`에 지정한 컬렉션 %{collection}에 속하지 않습니다."
+      manifest_missing: |-
+        설정된 매니페스트를 찾을 수 없습니다. 존재하는 매니페스트의 경로를 지정하세요:
+
+        %{manifest}
+      manifests_path_missing: "매니페스트 디렉터리가 존재하지 않습니다: %{path}"
+      environment_missing: "환경 경로 %{environmentpath}에서 환경 디렉터리 %{environment}을(를) 찾을 수 없습니다."
+      environment_path_missing: "환경 경로가 존재하지 않습니다: %{path}"
+      module_path_missing: "설정된 모듈 경로가 존재하지 않습니다: %{path}"
+      no_manifest_or_environment: "`environment_path`와 `environment`를 함께 지정하거나(권장), `manifests_path`를 지정하세요."
+      client_cert_and_private_key: "클라이언트 인증서나 개인 키를 지정하는 경우 둘 다 지정해야 합니다."
+      client_cert_not_found: "지정한 클라이언트 인증서 경로를 찾을 수 없습니다."
+      client_private_key_not_found: "지정한 클라이언트 개인 키 경로를 찾을 수 없습니다."
+      cert_requires_node: "클라이언트 인증서나 개인 키를 지정하려면 `puppet_node`가 필요합니다."
+
+    errors:
+      binary_not_found: |-
+        게스트의 root 사용자 PATH와 /opt/puppetlabs/bin에서 실행 파일 `%{binary}`을(를) 찾을 수 없습니다.
+        프로비저너가 OpenVox를 설치하도록 기본값인 `install = true`를 사용하거나 `binary_path`를 설정하세요.
+      missing_shared_folders: |-
+        가상 머신에 OpenVox에 필요한 공유 폴더가 없습니다.
+        일반적으로 가상 머신이 부팅된 후 설정이 변경되었을 때 발생합니다.
+        `vagrant reload`를 실행하여 공유 폴더를 설정하고 마운트하세요.
+      install_failed: |-
+        게스트에 OpenVox를 설치하지 못했습니다(종료 상태 %{status}).
+        출력의 마지막 몇 줄:
+
+        %{output}
+      unsupported_guest: "이 게스트에서는 OpenVox 자동 설치를 지원하지 않습니다."

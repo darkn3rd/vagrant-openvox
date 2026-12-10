@@ -12,8 +12,8 @@ unless Vagrant.has_plugin?("vagrant-openvox")
   require "vagrant-openvox"
 end
 
-DEBIAN_BOX = "cloudsoe/debian-13"
-DEBIAN_BOX_URL = "https://boxes.cloudsoe.com/cloudsoe/debian-13.json"
+DEBIAN_BOX = "hako/debian-13"
+DEBIAN_BOX_URL = "https://darkn3rd.github.io/hako/debian-13.json"
 BOX       = ENV.fetch("BOX", DEBIAN_BOX)
 SERVER_IP = "192.168.56.10"
 AGENT_IP  = "192.168.56.11"

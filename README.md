@@ -29,7 +29,8 @@ gem build vagrant-openvox.gemspec && vagrant plugin install ./vagrant-openvox-0.
 
 ```ruby
 Vagrant.configure("2") do |config|
-  config.vm.box = "bento/ubuntu-24.04"
+  config.vm.box     = "hako/ubuntu-26.04"
+  config.vm.box_url = "https://darkn3rd.github.io/hako/ubuntu-26.04.json"
 
   config.vm.provision "openvox_apply" do |ov|
     ov.environment_path = "environments"
@@ -150,11 +151,70 @@ Rename the provisioner and keep the block:
   checks in with it.
 
 Both Vagrantfiles load the plugin from the checkout when it is not installed.
-Their Debian guests default to [CloudSOE Debian 13](https://cloudsoe.com/repository/vagrant/debian-13)
-and use the publisher’s box metadata URL.
-The apply example uses [official Rocky Linux 9 x86_64 boxes](https://download.rockylinux.org/pub/rocky/9/images/x86_64/)
-for VirtualBox and libvirt. It uploads the Rocky guest’s manifests over SSH
-so VirtualBox Guest Additions aren’t needed.
+The examples use `hako/debian-13` and `hako/rockylinux-10`. Vagrant selects
+the host architecture from the catalog. Both boxes are available for
+`arm64` and `amd64` with VirtualBox and libvirt. [Hako box catalogs](https://github.com/darkn3rd/hako)
+
+To try another box, set `DEBIAN_BOX` or `ROCKY_BOX` for the apply example,
+or `BOX` for the agent example.
+
+## Using publicly available Vagrant boxes
+
+Save any of these snippets as a `Vagrantfile` in a new directory. Run
+`vagrant up --provider=virtualbox`, or use `--provider=libvirt` with a
+compatible box and an installed libvirt provider.
+
+### Official Rocky Linux 9
+
+Rocky publishes separate x86_64 downloads for VirtualBox and libvirt.
+This Vagrantfile selects the download for your provider and disables the
+default `/vagrant` share so it can boot without VirtualBox shared folders.
+To use the same box in the apply example, set `ROCKY_BOX=rocky9-official`.
+The example uploads the manifests over SSH.
+[Official Rocky Linux 9 images](https://download.rockylinux.org/pub/rocky/9/images/x86_64/)
+
+```ruby
+ROCKY_IMAGES = "https://download.rockylinux.org/pub/rocky/9/images/x86_64"
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "rocky9-official"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider "virtualbox" do |vb, override|
+    override.vm.box_url = "#{ROCKY_IMAGES}/Rocky-9-Vagrant-Vbox.latest.x86_64.vagrant.virtualbox.box"
+    vb.check_guest_additions = false
+    vb.functional_vboxsf = false
+  end
+
+  config.vm.provider "libvirt" do |_libvirt, override|
+    override.vm.box_url = "#{ROCKY_IMAGES}/Rocky-9-Vagrant-Libvirt.latest.x86_64.vagrant.libvirt.box"
+  end
+end
+```
+
+### CloudSOE Debian 13
+
+CloudSOE publishes Debian 13 for AMD64 with VirtualBox and libvirt.
+The metadata URL lets Vagrant select the download for your provider.
+[CloudSOE Debian 13](https://cloudsoe.com/repository/vagrant/debian-13)
+
+```ruby
+Vagrant.configure("2") do |config|
+  config.vm.box     = "cloudsoe/debian-13"
+  config.vm.box_url = "https://boxes.cloudsoe.com/cloudsoe/debian-13.json"
+end
+```
+
+### Bento Ubuntu 26.04
+
+Vagrant resolves this box by name through its registry.
+For the reported boot delay, see [Bento’s network interface issue](https://github.com/chef/bento/issues/1709).
+
+```ruby
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-26.04"
+end
+```
 
 ## Development
 

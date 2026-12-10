@@ -1,0 +1,48 @@
+pl:
+  vagrant_openvox:
+    installer:
+      installing: "Trwa instalacja OpenVox (kolekcja %{collection}, wersja %{version})..."
+      already_installed: "OpenVox %{version} jest już zainstalowany."
+      windows_skipped: |-
+        Automatyczna instalacja OpenVox nie jest jeszcze obsługiwana w systemach gościa z systemem Windows.
+        Zainstaluj OpenVox w obrazie Vagrant lub ustaw `install = false`, aby ukryć to ostrzeżenie.
+    apply:
+      running: "Uruchamianie OpenVox apply z manifestem %{manifest}..."
+      running_env: "Uruchamianie OpenVox apply w środowisku %{environment}..."
+    agent:
+      running: "Uruchamianie agenta OpenVox w celu połączenia z serwerem %{server}..."
+      uploading_client_cert: "Przesyłanie certyfikatu klienta i klucza prywatnego..."
+
+    config:
+      invalid_install: "Opcja `install` musi mieć wartość true, false lub :force. Podana wartość: %{value}."
+      invalid_version: "Opcja `version` musi mieć wartość :latest lub pełny numer wersji, na przykład „8.23.1”. Podana wartość: „%{value}”."
+      invalid_collection: "Opcja `collection` musi zawierać nazwę kolekcji, na przykład „openvox8”. Podana wartość: „%{value}”."
+      version_collection_mismatch: "Wersja %{version} podana w `version` nie należy do kolekcji %{collection} podanej w `collection`."
+      manifest_missing: |-
+        Nie znaleziono skonfigurowanego manifestu. Podaj ścieżkę do istniejącego manifestu:
+
+        %{manifest}
+      manifests_path_missing: "Ścieżka do manifestów nie istnieje: %{path}"
+      environment_missing: "Nie znaleziono katalogu środowiska %{environment} pod ścieżką %{environmentpath}."
+      environment_path_missing: "Ścieżka do środowisk nie istnieje: %{path}"
+      module_path_missing: "Skonfigurowana ścieżka do modułów nie istnieje: %{path}"
+      no_manifest_or_environment: "Podaj `environment_path` i `environment` (zalecane) albo podaj `manifests_path`."
+      client_cert_and_private_key: "Jeśli podajesz certyfikat klienta lub klucz prywatny, musisz podać oba."
+      client_cert_not_found: "Nie znaleziono podanej ścieżki do certyfikatu klienta."
+      client_private_key_not_found: "Nie znaleziono podanej ścieżki do klucza prywatnego klienta."
+      cert_requires_node: "Opcja `puppet_node` jest wymagana, jeśli podano certyfikat klienta lub klucz prywatny."
+
+    errors:
+      binary_not_found: |-
+        Nie znaleziono pliku wykonywalnego `%{binary}` w systemie gościa ani w ścieżce PATH użytkownika root, ani w katalogu /opt/puppetlabs/bin.
+        Użyj domyślnego ustawienia `install = true`, aby OpenVox został zainstalowany przez mechanizm konfiguracji, lub ustaw `binary_path`.
+      missing_shared_folders: |-
+        Na maszynie wirtualnej brakuje folderów współdzielonych wymaganych przez OpenVox.
+        Zwykle dzieje się tak, gdy konfiguracja została zmieniona po uruchomieniu maszyny.
+        Uruchom `vagrant reload`, aby skonfigurować i zamontować foldery współdzielone.
+      install_failed: |-
+        Instalacja OpenVox w systemie gościa nie powiodła się (kod zakończenia %{status}).
+        Ostatnie wiersze wyjścia:
+
+        %{output}
+      unsupported_guest: "Automatyczna instalacja OpenVox nie jest obsługiwana w tym systemie gościa."

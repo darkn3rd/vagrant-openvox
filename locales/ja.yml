@@ -1,0 +1,48 @@
+ja:
+  vagrant_openvox:
+    installer:
+      installing: "OpenVox をインストールしています（コレクション %{collection}、バージョン %{version}）..."
+      already_installed: "OpenVox %{version} はすでにインストールされています。"
+      windows_skipped: |-
+        Windows ゲストへの OpenVox の自動インストールにはまだ対応していません。
+        ボックスに OpenVox をインストールするか、`install = false` を設定してこの警告を非表示にしてください。
+    apply:
+      running: "マニフェスト %{manifest} で OpenVox apply を実行しています..."
+      running_env: "環境 %{environment} で OpenVox apply を実行しています..."
+    agent:
+      running: "サーバー %{server} に対して OpenVox エージェントを実行しています..."
+      uploading_client_cert: "クライアント証明書と秘密鍵をアップロードしています..."
+
+    config:
+      invalid_install: "`install` には true、false、または :force を指定してください。指定された値: %{value}"
+      invalid_version: '`version` には :latest または "8.23.1" のような完全なバージョン番号を指定してください。指定された値: "%{value}"'
+      invalid_collection: '`collection` には "openvox8" のような名前を指定してください。指定された値: "%{value}"'
+      version_collection_mismatch: "`version` %{version} は `collection` %{collection} に含まれていません。"
+      manifest_missing: |-
+        設定されたマニフェストが見つかりません。存在するマニフェストのパスを指定してください。
+
+        %{manifest}
+      manifests_path_missing: "マニフェストのディレクトリが存在しません: %{path}"
+      environment_missing: "環境パス %{environmentpath} に環境ディレクトリ %{environment} が見つかりません。"
+      environment_path_missing: "環境パスが存在しません: %{path}"
+      module_path_missing: "設定されたモジュールパスが存在しません: %{path}"
+      no_manifest_or_environment: "`environment_path` と `environment` の組み合わせ（推奨）、または `manifests_path` を指定してください。"
+      client_cert_and_private_key: "クライアント証明書または秘密鍵を指定する場合は、両方を指定してください。"
+      client_cert_not_found: "指定したクライアント証明書のパスが見つかりません。"
+      client_private_key_not_found: "指定したクライアント秘密鍵のパスが見つかりません。"
+      cert_requires_node: "クライアント証明書または秘密鍵を指定する場合は、`puppet_node` が必要です。"
+
+    errors:
+      binary_not_found: |-
+        ゲスト上で実行ファイル `%{binary}` が見つかりませんでした。root の PATH にも /opt/puppetlabs/bin にも存在しません。
+        プロビジョナーで OpenVox をインストールする（既定値の `install = true` を使用する）か、`binary_path` を設定してください。
+      missing_shared_folders: |-
+        OpenVox に必要な共有フォルダーが仮想マシンにありません。
+        通常は、仮想マシンの起動後に設定を変更したことが原因です。
+        `vagrant reload` を実行して共有フォルダーを設定し、マウントしてください。
+      install_failed: |-
+        ゲストへの OpenVox のインストールに失敗しました（終了ステータス %{status}）。
+        出力の末尾:
+
+        %{output}
+      unsupported_guest: "このゲストでは OpenVox の自動インストールに対応していません。"

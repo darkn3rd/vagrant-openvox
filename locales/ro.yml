@@ -1,0 +1,48 @@
+ro:
+  vagrant_openvox:
+    installer:
+      installing: "Se instalează OpenVox (colecția %{collection}, versiunea %{version})..."
+      already_installed: "OpenVox %{version} este deja instalat."
+      windows_skipped: |-
+        Instalarea automată a OpenVox nu este încă disponibilă pe sistemele invitate Windows.
+        Instalați OpenVox în imaginea Vagrant sau setați `install = false` pentru a ascunde acest avertisment.
+    apply:
+      running: "Se execută OpenVox apply cu manifestul %{manifest}..."
+      running_env: "Se execută OpenVox apply în mediul %{environment}..."
+    agent:
+      running: "Se execută agentul OpenVox pentru serverul %{server}..."
+      uploading_client_cert: "Se încarcă certificatul de client și cheia privată..."
+
+    config:
+      invalid_install: "`install` trebuie să fie true, false sau :force. Valoare primită: %{value}."
+      invalid_version: "`version` trebuie să fie :latest sau un număr complet de versiune, de exemplu „8.23.1”. Valoare primită: „%{value}”."
+      invalid_collection: "`collection` trebuie să fie un nume de colecție, de exemplu „openvox8”. Valoare primită: „%{value}”."
+      version_collection_mismatch: "Versiunea %{version} specificată în `version` nu face parte din colecția %{collection} specificată în `collection`."
+      manifest_missing: |-
+        Manifestul configurat nu a fost găsit. Specificați calea către un manifest existent:
+
+        %{manifest}
+      manifests_path_missing: "Calea către manifeste nu există: %{path}"
+      environment_missing: "Directorul mediului %{environment} nu a fost găsit la calea %{environmentpath}."
+      environment_path_missing: "Calea către medii nu există: %{path}"
+      module_path_missing: "Calea configurată pentru module nu există: %{path}"
+      no_manifest_or_environment: "Specificați `environment_path` și `environment` (opțiunea recomandată) sau `manifests_path`."
+      client_cert_and_private_key: "Dacă specificați un certificat de client sau o cheie privată, trebuie să le furnizați pe amândouă."
+      client_cert_not_found: "Calea specificată pentru certificatul de client nu a fost găsită."
+      client_private_key_not_found: "Calea specificată pentru cheia privată a clientului nu a fost găsită."
+      cert_requires_node: "`puppet_node` este obligatoriu dacă specificați un certificat de client sau o cheie privată."
+
+    errors:
+      binary_not_found: |-
+        Executabilul `%{binary}` nu a fost găsit pe sistemul invitat, nici în PATH-ul utilizatorului root, nici în /opt/puppetlabs/bin.
+        Permiteți modulului de provizionare să instaleze OpenVox (`install = true`, valoarea implicită) sau setați `binary_path`.
+      missing_shared_folders: |-
+        Din mașina virtuală lipsesc directoarele partajate necesare pentru OpenVox.
+        Acest lucru se întâmplă de obicei când configurația este modificată după pornirea mașinii.
+        Executați `vagrant reload` pentru a configura și monta directoarele partajate.
+      install_failed: |-
+        Instalarea OpenVox pe sistemul invitat a eșuat (cod de ieșire %{status}).
+        Ultimele linii din ieșire:
+
+        %{output}
+      unsupported_guest: "Instalarea automată a OpenVox nu este disponibilă pe acest sistem invitat."

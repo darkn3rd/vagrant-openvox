@@ -1,0 +1,109 @@
+# mise has no Vagrant tool, so deps uses Homebrew or Chocolatey.
+
+[vars]
+makefile_suffix = "{% if os() == 'windows' %}.win{% endif %}"
+
+[tools]
+gh = "latest"
+shellcheck = "latest"
+
+[tasks.deps]
+description = "Install Vagrant if it's missing, plus the tools above"
+run = [
+  "command -v vagrant >/dev/null || brew install --cask vagrant",
+  "mise install",
+]
+run_windows = [
+  '''powershell.exe -NoProfile -Command "if (-not (Get-Command vagrant.exe -ErrorAction SilentlyContinue)) { if (-not (Get-Command choco.exe -ErrorAction SilentlyContinue)) { Write-Error 'Chocolatey is required to install Vagrant.'; exit 1 }; choco.exe install vagrant -y; exit $LASTEXITCODE }"''',
+  "mise install",
+]
+
+[tasks.versions]
+description = "Print the Vagrant, plugin and checkout versions"
+run = '''
+printf "%-30s%s\n" \
+  Vagrant: $(vagrant --version | cut -d' ' -f2) \
+  "vagrant-openvox (installed):" "$(vagrant plugin list | sed -n 's/^vagrant-openvox (\([^,)]*\).*/\1/p')" \
+  "vagrant-openvox (checkout):" $(sed -n 's/.*VERSION = "\(.*\)".*/\1/p' lib/vagrant-openvox/version.rb)
+'''
+run_windows = """
+powershell.exe -NoProfile -Command " \
+  $ErrorActionPreference = 'Stop'; \
+  $vagrantVersion = vagrant --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; \
+  $plugins = vagrant plugin list; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; \
+  $plugin = $plugins | Select-String '^vagrant-openvox \\(([^,)]+)' | Select-Object -First 1; \
+  $installed = if ($plugin) { $plugin.Matches[0].Groups[1].Value }; \
+  $checkout = Select-String -Path 'lib/vagrant-openvox/version.rb' -Pattern '^\\s*VERSION = \\x22([^\\x22]+)\\x22$'; \
+  '{0,-30}{1}' -f 'Vagrant:', ($vagrantVersion -replace '^Vagrant\\s+', ''); \
+  '{0,-30}{1}' -f 'vagrant-openvox (installed):', $installed; \
+  '{0,-30}{1}' -f 'vagrant-openvox (checkout):', $checkout.Matches[0].Groups[1].Value"
+"""
+
+[tasks.doctor]
+description = "Check this host for OpenVox development and VirtualBox testing"
+run = "sh scripts/doctor.sh"
+run_windows = 'cmd.exe /d /c scripts\doctor.cmd'
+raw = true
+
+[tasks.test]
+description = "Run the unit tests and the install-script checks"
+run = "make -f Makefile{{ vars.makefile_suffix }} test"
+
+[tasks.test-unit]
+description = "Run the unit tests on Vagrant's Ruby"
+run = "make -f Makefile{{ vars.makefile_suffix }} test-unit"
+
+[tasks.test-installer]
+description = "Run the install-script dry-run checks"
+run = "make -f Makefile{{ vars.makefile_suffix }} test-installer"
+
+[tasks.test-integration]
+description = "Bring up the examples on real VMs, check them, destroy them"
+usage = '''
+arg "[examples]" var=#true help="Examples to run (defaults to apply and agent)" {
+  choices "apply" "agent"
+}
+'''
+run = 'make -f Makefile{{ vars.makefile_suffix }} test-integration{% if usage.examples %} "EXAMPLES={{ usage.examples | join(sep=" ") }}"{% endif %}'
+
+[tasks.lint]
+description = "Check the shell scripts with shellcheck"
+run = "make -f Makefile{{ vars.makefile_suffix }} lint"
+
+[tasks.build]
+description = "Build the gem into pkg/"
+run = "make -f Makefile{{ vars.makefile_suffix }} build"
+
+[tasks.install]
+description = "Build the gem and install it into Vagrant"
+run = "make -f Makefile{{ vars.makefile_suffix }} install"
+
+[tasks.uninstall]
+description = "Remove the plugin from Vagrant"
+run = "make -f Makefile{{ vars.makefile_suffix }} uninstall"
+
+[tasks.clean]
+description = "Delete pkg/ and .gems/"
+run = "make -f Makefile{{ vars.makefile_suffix }} clean"
+
+[tasks.check-release]
+description = "Check that the current version can be released"
+run = "make check-release"
+
+[tasks.publish]
+description = "Push the gem to RubyGems (asks for an MFA code)"
+run = "make publish"
+raw = true
+
+[tasks.tag]
+description = "Create and push the version's git tag"
+run = "make tag"
+
+[tasks.github-release]
+description = "Create the version's GitHub release with the gem attached"
+run = "make github-release"
+
+[tasks.release]
+description = "check-release, lint, test, publish, tag and github-release"
+run = "make release"
+raw = true

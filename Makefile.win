@@ -1,0 +1,50 @@
+# Native Windows GNU Make. Override VAGRANT_EMBEDDED for a custom Vagrant install.
+SHELL := powershell.exe
+.SHELLFLAGS := -NoProfile -Command
+.DEFAULT_GOAL := test
+
+NAME := vagrant-openvox
+EXAMPLES ?= apply agent
+VAGRANT_EMBEDDED ?= $(or $(ProgramW6432),$(ProgramFiles))/Vagrant/embedded
+VAGRANT_RUBY := $(VAGRANT_EMBEDDED)/mingw64/bin/ruby.exe
+VAGRANT_GEM := $(VAGRANT_EMBEDDED)/mingw64/bin/gem
+GEMS := $(CURDIR)/.gems
+RSPEC := .gems/bin/rspec
+SCRIPTS := lib/vagrant-openvox/scripts/install_openvox.sh scripts/doctor.sh test/installer/run.sh \
+	test/integration/run.sh
+GEM_ENV := $$env:GEM_HOME = '$(GEMS)'; $$env:GEM_PATH = '$(GEMS);$(VAGRANT_EMBEDDED)/gems';
+GEM_FILE := $$version = & '$(VAGRANT_RUBY)' -r ./lib/vagrant-openvox/version -e 'puts VagrantPlugins::OpenVox::VERSION'; \
+	if ($$LASTEXITCODE -ne 0) { exit $$LASTEXITCODE }; $$gemFile = "pkg/$(NAME)-$$version.gem";
+CLEAN := foreach ($$directory in 'pkg', '.gems') { \
+	if (Test-Path -LiteralPath $$directory) { Remove-Item -LiteralPath $$directory -Recurse -Force } }
+
+.PHONY: test test-unit test-installer test-integration lint build install uninstall clean
+
+test: test-unit test-installer
+
+test-unit: $(RSPEC)
+	$(GEM_ENV) & '$(VAGRANT_RUBY)' '$(RSPEC)' spec; exit $$LASTEXITCODE
+
+$(RSPEC):
+	$(GEM_ENV) & '$(VAGRANT_RUBY)' '$(VAGRANT_GEM)' install rspec --no-document; exit $$LASTEXITCODE
+
+test-installer:
+	& './test/installer/run.ps1'; exit $$LASTEXITCODE
+
+test-integration:
+	& './test/integration/run.ps1' $(EXAMPLES); exit $$LASTEXITCODE
+
+lint:
+	$$ErrorActionPreference = 'Stop'; shellcheck $(SCRIPTS); exit $$LASTEXITCODE
+
+build:
+	$$ErrorActionPreference = 'Stop'; $(GEM_FILE) New-Item -ItemType Directory -Force -Path pkg | Out-Null; & '$(VAGRANT_RUBY)' '$(VAGRANT_GEM)' build '$(NAME).gemspec' --output $$gemFile; exit $$LASTEXITCODE
+
+install: build
+	$$ErrorActionPreference = 'Stop'; $(GEM_FILE) vagrant plugin install $$gemFile; exit $$LASTEXITCODE
+
+uninstall:
+	$$ErrorActionPreference = 'Stop'; vagrant plugin uninstall $(NAME); exit $$LASTEXITCODE
+
+clean:
+	$$ErrorActionPreference = 'Stop'; $(CLEAN)

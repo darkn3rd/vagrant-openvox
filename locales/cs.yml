@@ -1,0 +1,48 @@
+cs:
+  vagrant_openvox:
+    installer:
+      installing: "Instaluje se OpenVox (kolekce %{collection}, verze %{version})..."
+      already_installed: "OpenVox %{version} je již nainstalován."
+      windows_skipped: |-
+        Automatická instalace OpenVoxu zatím není podporována v hostovaných systémech Windows.
+        Nainstalujte OpenVox do obrazu Vagrant nebo nastavte `install = false`, chcete-li toto upozornění skrýt.
+    apply:
+      running: "Spouští se OpenVox apply s manifestem %{manifest}..."
+      running_env: "Spouští se OpenVox apply v prostředí %{environment}..."
+    agent:
+      running: "Spouští se agent OpenVoxu pro server %{server}..."
+      uploading_client_cert: "Nahrává se klientský certifikát a soukromý klíč..."
+
+    config:
+      invalid_install: "`install` musí mít hodnotu true, false nebo :force. Zadaná hodnota: %{value}."
+      invalid_version: "`version` musí mít hodnotu :latest nebo úplné číslo verze, například „8.23.1“. Zadaná hodnota: „%{value}“."
+      invalid_collection: "`collection` musí obsahovat název kolekce, například „openvox8“. Zadaná hodnota: „%{value}“."
+      version_collection_mismatch: "Verze %{version} zadaná v `version` nepatří do kolekce %{collection} zadané v `collection`."
+      manifest_missing: |-
+        Nastavený manifest nebyl nalezen. Zadejte cestu k existujícímu manifestu:
+
+        %{manifest}
+      manifests_path_missing: "Cesta k manifestům neexistuje: %{path}"
+      environment_missing: "Adresář prostředí %{environment} nebyl nalezen v cestě %{environmentpath}."
+      environment_path_missing: "Cesta k prostředím neexistuje: %{path}"
+      module_path_missing: "Nastavená cesta k modulům neexistuje: %{path}"
+      no_manifest_or_environment: "Zadejte buď `environment_path` a `environment` (doporučeno), nebo `manifests_path`."
+      client_cert_and_private_key: "Pokud zadáte klientský certifikát nebo soukromý klíč, musíte zadat obojí."
+      client_cert_not_found: "Zadaná cesta ke klientskému certifikátu nebyla nalezena."
+      client_private_key_not_found: "Zadaná cesta k soukromému klíči klienta nebyla nalezena."
+      cert_requires_node: "Pokud zadáte klientský certifikát nebo soukromý klíč, je nutné zadat `puppet_node`."
+
+    errors:
+      binary_not_found: |-
+        Spustitelný soubor `%{binary}` nebyl v hostovaném systému nalezen ani v proměnné PATH uživatele root, ani v /opt/puppetlabs/bin.
+        Nechte OpenVox nainstalovat provisionerem (`install = true`, výchozí hodnota) nebo nastavte `binary_path`.
+      missing_shared_folders: |-
+        Ve virtuálním stroji chybějí sdílené složky, které OpenVox potřebuje.
+        Obvykle k tomu dochází, pokud se konfigurace změnila po spuštění stroje.
+        Spusťte `vagrant reload`, aby se sdílené složky nastavily a připojily.
+      install_failed: |-
+        Instalace OpenVoxu v hostovaném systému selhala (návratový kód %{status}).
+        Poslední řádky výstupu:
+
+        %{output}
+      unsupported_guest: "Automatická instalace OpenVoxu není v tomto hostovaném systému podporována."

@@ -17,9 +17,6 @@ BOX_URLS = {
   DEBIAN_BOX => "https://darkn3rd.github.io/hako/debian-13.json",
   ROCKY_BOX => "https://darkn3rd.github.io/hako/rockylinux-10.json",
 }.freeze
-OFFICIAL_ROCKY_BOX = "rocky9-official"
-ROCKY_IMAGES = "https://download.rockylinux.org/pub/rocky/9/images/x86_64"
-ROCKY_ENVIRONMENTS = "/tmp/openvox-example-environments"
 GUESTS = {
   "debian" => ENV.fetch("DEBIAN_BOX", DEBIAN_BOX),
   "rocky"  => ENV.fetch("ROCKY_BOX", ROCKY_BOX),
@@ -32,26 +29,10 @@ Vagrant.configure("2") do |config|
       node.vm.box_url  = BOX_URLS[box] if BOX_URLS.key?(box)
       node.vm.hostname = "#{name}.openvox.test"
 
-      if box == OFFICIAL_ROCKY_BOX
-        # Upload the environment over SSH because the official VirtualBox box lacks vboxsf.
-        node.vm.synced_folder ".", "/vagrant", disabled: true
-        node.vm.provision "upload-environments", type: "file",
-          source: "environments/.", destination: ROCKY_ENVIRONMENTS
-
-        node.vm.provider "virtualbox" do |vb, override|
-          override.vm.box_url = "#{ROCKY_IMAGES}/Rocky-9-Vagrant-Vbox.latest.x86_64.vagrant.virtualbox.box"
-          vb.check_guest_additions = false
-          vb.functional_vboxsf = false
-        end
-        node.vm.provider "libvirt" do |_libvirt, override|
-          override.vm.box_url = "#{ROCKY_IMAGES}/Rocky-9-Vagrant-Libvirt.latest.x86_64.vagrant.libvirt.box"
-        end
-      end
-
       node.vm.provision "openvox_apply" do |ov|
         ov.collection       = "openvox8"     # or openvox7, openvox9
         ov.version          = ENV.fetch("OPENVOX_VERSION", "latest") # or "8.23.1"
-        ov.environment_path = box == OFFICIAL_ROCKY_BOX ? [:guest, ROCKY_ENVIRONMENTS] : "environments"
+        ov.environment_path = "environments"
         ov.environment      = "production"
         ov.facter           = { "vagrant_role" => "demo" }
         ov.options          = ["--verbose"]

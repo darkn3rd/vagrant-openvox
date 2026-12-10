@@ -169,8 +169,6 @@ compatible box and an installed libvirt provider.
 Rocky publishes separate x86_64 downloads for VirtualBox and libvirt.
 This Vagrantfile selects the download for your provider and disables the
 default `/vagrant` share so it can boot without VirtualBox shared folders.
-To use the same box in the apply example, set `ROCKY_BOX=rocky9-official`.
-The example uploads the manifests over SSH.
 [Official Rocky Linux 9 images](https://download.rockylinux.org/pub/rocky/9/images/x86_64/)
 
 ```ruby
@@ -208,7 +206,11 @@ end
 ### Bento Ubuntu 26.04
 
 Vagrant resolves this box by name through its registry.
-For the reported boot delay, see [Bento’s network interface issue](https://github.com/chef/bento/issues/1709).
+
+**Note:** Bento’s Ubuntu 26.04 box (version `202606.01.0`) can take about two
+extra minutes to start with `vagrant up` because a network interface
+configuration mismatch causes the guest to wait for networking to come online.
+See [Bento issue #1709](https://github.com/chef/bento/issues/1709) for details.
 
 ```ruby
 Vagrant.configure("2") do |config|

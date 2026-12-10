@@ -72,8 +72,10 @@ sudo sh install_openvox.sh -c openvox8 -v 8.23.1
 sh install_openvox.sh -n          # dry run: print what it would do
 ```
 
-Windows guests are not installed automatically yet; use a box with OpenVox
-already on it, and set `install = false` to silence the warning.
+> [!IMPORTANT]
+> On Windows guests, use a box with OpenVox already installed. Automatic
+> installation is currently unavailable. Set `install = false` to silence the
+> installer warning.
 
 ## `openvox_apply`
 
@@ -150,6 +152,10 @@ Rename the provisioner and keep the block:
 - [examples/agent](examples/agent): an OpenVox server and an agent that
   checks in with it.
 
+> [!WARNING]
+> The server in the agent example automatically signs every certificate
+> request. Use it only in an isolated test environment.
+
 Both Vagrantfiles load the plugin from the checkout when it is not installed.
 The examples use `hako/debian-13` and `hako/rockylinux-10`. Vagrant selects
 the host architecture from the catalog. Both boxes are available for
@@ -207,10 +213,11 @@ end
 
 Vagrant resolves this box by name through its registry.
 
-**Note:** Bento’s Ubuntu 26.04 box (version `202606.01.0`) can take about two
-extra minutes to start with `vagrant up` because a network interface
-configuration mismatch causes the guest to wait for networking to come online.
-See [Bento issue #1709](https://github.com/chef/bento/issues/1709) for details.
+> [!NOTE]
+> Bento’s Ubuntu 26.04 box (version `202606.01.0`) can take about two
+> extra minutes to start with `vagrant up` because a network interface
+> configuration mismatch causes the guest to wait for networking to come online.
+> See [Bento issue #1709](https://github.com/chef/bento/issues/1709) for details.
 
 ```ruby
 Vagrant.configure("2") do |config|
@@ -230,8 +237,11 @@ mise run deps
 
 `mise run doctor` checks development tools and the default VirtualBox provider
 on POSIX and Windows. It prints fixes for missing tools and returns a failure
-status when a required check fails. Use `mise run --skip-tools doctor` to
-diagnose missing tools before mise installs them.
+status when a required check fails.
+
+> [!TIP]
+> Run `mise run --skip-tools doctor` to see what’s missing before mise installs
+> tools.
 
 | Task             | Does |
 | ---------------- | ---- |
@@ -248,7 +258,13 @@ diagnose missing tools before mise installs them.
 `test-integration` checks that `puppet apply` and the agent ran on each
 guest and that a second provision skips the install. It keeps its Vagrant
 state in `.vagrant-integration/`, so VMs you started from `examples/` are
-left alone. It takes these settings from the environment:
+left alone.
+
+> [!CAUTION]
+> The integration runner destroys its test VMs at the end of the run.
+> Set `KEEP=1` before running it if you need the VMs for debugging.
+
+The runner takes these settings from the environment:
 
 | Variable | Default | Meaning |
 | -------- | ------- | ------- |

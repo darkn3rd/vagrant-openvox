@@ -214,7 +214,7 @@ end
 Vagrant resolves this box by name through its registry.
 
 > [!NOTE]
-> Bento’s Ubuntu 26.04 box (version `202606.01.0`) can take about two
+> Bentoâ€™s Ubuntu 26.04 box (version `202606.01.0`) can take about two
 > extra minutes to start with `vagrant up` because a network interface
 > configuration mismatch causes the guest to wait for networking to come online.
 > See [Bento issue #1709](https://github.com/chef/bento/issues/1709) for details.
@@ -236,9 +236,11 @@ mise run deps
 ```
 
 `mise run doctor` checks development tools on the shell's `PATH` and the
-default VirtualBox provider on POSIX and Windows. When a mise-managed tool is
-missing from `PATH`, it checks whether its executable is installed under mise
-and reports mise's activation and shim status. `mise run lint` and
+default VirtualBox provider on POSIX and Windows. It prints the executable found
+on the invoking shell's `PATH`, including mise shims. A separate warning shows
+when that executable fails its version check. If the mise shims directory is
+absent, the doctor prints a warning with setup instructions even when all tools
+resolve. On POSIX it also looks for missing tools under mise's installs directory. `mise run lint` and
 `mise run release` provide their mise-managed tools to those tasks. Direct Make
 targets require the tools to be on the shell's `PATH`.
 
@@ -303,8 +305,8 @@ make -f Makefile.win test-integration EXAMPLES=apply
 make -f Makefile.win build
 ```
 
-The Windows Makefile uses Vagrant’s embedded Ruby. Set `VAGRANT_EMBEDDED` to
-Vagrant’s `embedded` directory if Vagrant is installed in a custom location.
+The Windows Makefile uses Vagrantâ€™s embedded Ruby. Set `VAGRANT_EMBEDDED` to
+Vagrantâ€™s `embedded` directory if Vagrant is installed in a custom location.
 
 Releasing: bump `VERSION` in
 [version.rb](lib/vagrant-openvox/version.rb), update the changelog, commit

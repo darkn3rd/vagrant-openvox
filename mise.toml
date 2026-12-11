@@ -36,6 +36,8 @@ powershell.exe -NoProfile -Command " \
 """
 
 [tasks.doctor]
+# Preserve the invoking shell's PATH before mise builds its task environment.
+env.OPENVOX_CALLER_PATH = "{% if env.PATH is defined %}{{ env.PATH }}{% else %}{{ env.Path }}{% endif %}"
 description = "Check this host for OpenVox development and VirtualBox testing"
 run = "sh scripts/doctor.sh"
 run_windows = 'cmd.exe /d /c scripts\doctor.cmd'

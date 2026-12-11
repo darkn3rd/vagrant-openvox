@@ -20,7 +20,7 @@ function Format-Path($Path) {
 
 function Write-Hint($Text) {
     foreach ($paragraph in ($Text -split '\r?\n')) {
-        if ($paragraph.Trim() -match '^(mise (which|use|run) |choco install )') {
+        if ($paragraph.Trim() -match '^(mise (activate|which|use|run) |choco install )') {
             Write-Line ('           ' + $paragraph.Trim()) Cyan
             continue
         }
@@ -68,7 +68,9 @@ if (Get-Command mise -CommandType Application -ErrorAction SilentlyContinue) {
     $dir = [IO.Path]::GetFullPath($dir).TrimEnd('\')
     $entries = $env:Path.Split(';') | ForEach-Object { $_.Trim('"').Replace('/', '\').TrimEnd('\') }
     if ($entries -contains $dir) { Report OK "mise shims are on PATH ($(Format-Path $dir))" }
-    else { Report WARN 'mise shims directory is not on PATH' "Add $(Format-Path $dir) to your user PATH and reopen the shell." }
+    else {
+        Report WARN "mise shims directory is not on PATH ($(Format-Path $dir))" "To enable mise shims, add this line to your PowerShell profile and reopen the shell:`nmise activate pwsh --shims | Out-String | Invoke-Expression"
+    }
 }
 Write-Line "`n=== Development tools ===" Cyan
 Check-Tool vagrant "Install Vagrant with Chocolatey:`nmise run deps"
@@ -76,8 +78,17 @@ Check-Tool make "Install GNU Make with Chocolatey:`nchoco install make -y"
 foreach ($name in 'shellcheck', 'gh') {
     Check-Tool $name "For a mise installation, select a shell default and enable activation or shims:`nmise use --global ${name}@latest"
 }
-if (-not (Get-Command sh -CommandType Application -ErrorAction SilentlyContinue)) {
-    Report FAIL 'sh is not on PATH (installer dry-run tests)' 'Install Git for Windows and add its usr\bin directory to PATH.'
+$shellOnPath = Get-Command sh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($shellOnPath) {
+    Report OK "sh is on PATH ($(Format-Path $shellOnPath.Source))"
+} else {
+    $installerShell = & "$PSScriptRoot/find-installer-shell.ps1"
+    if ($installerShell) {
+        Report OK "Installer tests can use Git for Windows sh ($(Format-Path $installerShell))"
+        Write-Hint 'sh is absent from the calling PATH. The installer tests use this executable directly.'
+    } else {
+        Report FAIL 'No sh found for installer dry-run tests' 'Add sh to PATH, install Git for Windows, or pass -Shell to test/installer/run.ps1.'
+    }
 }
 $embedded = if ($env:VAGRANT_EMBEDDED) { $env:VAGRANT_EMBEDDED }
             elseif ($env:ProgramW6432) { Join-Path $env:ProgramW6432 'Vagrant\embedded' }

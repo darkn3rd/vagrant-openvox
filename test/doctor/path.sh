@@ -48,7 +48,8 @@ contains '[FAIL] shellcheck is not on PATH'
 contains '         shellcheck is installed by mise at'
 contains '         ~/mise/installs/shellcheck/0.12.0/shellcheck'
 contains '[WARN] mise shims directory is not on PATH'
-contains '           export PATH="$HOME/mise/shims:$PATH"'
+contains '           eval "$(mise activate bash --shims)"'
+contains '           eval "$(mise activate zsh --shims)"'
 contains '           mise use --global shellcheck@latest'
 
 cp "$install/shellcheck" "$bin/shellcheck"

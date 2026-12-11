@@ -34,7 +34,7 @@ display_path() {
 # Keep commands intact for copying, and wrap prose before adding the indent.
 print_hint() {
   printf '%s\n' "$1" | awk -v width="$columns" -v color="$command_color" -v reset="$reset" '
-    /^[[:space:]]*(mise (run|use|which) |brew install |export PATH=)/ {
+    /^[[:space:]]*(mise (run|use|which) |brew install |eval "\$\(mise activate )/ {
       sub(/^[[:space:]]*/, "")
       print "           " color $0 reset
       next
@@ -127,13 +127,14 @@ esac
 printf 'OpenVox host doctor (%s %s)\n' "$(uname -s)" "$(uname -m)"
 if command -v mise >/dev/null 2>&1; then
   section 'mise shims'
-  shim_prefix=$mise_shims_dir
-  case "$mise_shims_dir" in "$HOME"/*) shim_prefix=\$HOME/"${mise_shims_dir#"$HOME"/}" ;; esac
   case ":${PATH}:" in
     *":$mise_shims_dir:"*|*":$mise_shims_dir/:"*) printf '  %s[OK]%s mise shims are on PATH (%s)\n' "$green" "$reset" "$(display_path "$mise_shims_dir")" ;;
     *) warn "mise shims directory is not on PATH ($(display_path "$mise_shims_dir"))" \
-         "Add this line to your shell startup file, then reopen the shell:
-export PATH=\"$shim_prefix:\$PATH\"" ;;
+         "Run the line for your current shell. To enable shims in new tabs, add the same line to your shell startup file.
+Bash:
+eval \"\$(mise activate bash --shims)\"
+Zsh:
+eval \"\$(mise activate zsh --shims)\"" ;;
   esac
 fi
 section 'Development tools'

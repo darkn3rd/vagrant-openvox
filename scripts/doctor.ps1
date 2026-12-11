@@ -69,7 +69,7 @@ if (Get-Command mise -CommandType Application -ErrorAction SilentlyContinue) {
     $entries = $env:Path.Split(';') | ForEach-Object { $_.Trim('"').Replace('/', '\').TrimEnd('\') }
     if ($entries -contains $dir) { Report OK "mise shims are on PATH ($(Format-Path $dir))" }
     else {
-        Report WARN "mise shims directory is not on PATH ($(Format-Path $dir))" "To enable mise shims, add this line to your PowerShell profile and reopen the shell:`nmise activate pwsh --shims | Out-String | Invoke-Expression"
+        Report WARN "mise shims directory is not on PATH ($(Format-Path $dir))" "Run this line in PowerShell. To enable shims in new tabs, add the same line to your PowerShell profile:`nmise activate pwsh --shims | Out-String | Invoke-Expression"
     }
 }
 Write-Line "`n=== Development tools ===" Cyan

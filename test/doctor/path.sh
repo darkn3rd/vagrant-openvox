@@ -4,13 +4,15 @@ set -eu
 cd "$(dirname "$0")/../.."
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' 0
+export HOME="$temp"
+export COLUMNS=80
 export MISE_DATA_DIR="$temp/mise"
 export MISE_SHIMS_DIR="$MISE_DATA_DIR/shims"
 export MISE_INSTALLS_DIR="$MISE_DATA_DIR/installs"
 bin="$temp/bin"
 install="$MISE_INSTALLS_DIR/shellcheck/0.12.0"
 mkdir -p "$bin" "$MISE_SHIMS_DIR" "$install"
-for util in uname find sed; do
+for util in uname find sed awk; do
   printf '#!/bin/sh\nexec "%s" "$@"\n' "$(command -v "$util")" > "$bin/$util"
   chmod +x "$bin/$util"
 done
@@ -30,24 +32,27 @@ run_doctor() {
 contains() { grep -F "$1" "$temp/report" >/dev/null || { cat "$temp/report"; exit 1; }; }
 
 run_doctor "$MISE_SHIMS_DIR:$bin"
-contains "[OK] shellcheck is on PATH ($MISE_SHIMS_DIR/shellcheck)"
+contains "[OK] shellcheck is on PATH (~/mise/shims/shellcheck)"
 contains '[OK] mise shims are on PATH'
 if grep -F '[WARN]' "$temp/report"; then exit 1; fi
 
-printf '#!/bin/sh\necho "no version selected" >&2\nexit 1\n' > "$MISE_SHIMS_DIR/shellcheck"
+printf '#!/bin/sh\necho "no version selected" >&2\necho "mise use -g shellcheck@0.12.0" >&2\nexit 1\n' > "$MISE_SHIMS_DIR/shellcheck"
 run_doctor "$MISE_SHIMS_DIR:$bin"
-contains "[OK] shellcheck is on PATH ($MISE_SHIMS_DIR/shellcheck)"
+contains "[OK] shellcheck is on PATH (~/mise/shims/shellcheck)"
 contains '[WARN] shellcheck --version failed'
 contains 'no version selected'
+contains '           mise use -g shellcheck@0.12.0'
 
 run_doctor "$bin"
 contains '[FAIL] shellcheck is not on PATH'
-contains "shellcheck is installed by mise at $install/shellcheck"
+contains '         shellcheck is installed by mise at'
+contains '         ~/mise/installs/shellcheck/0.12.0/shellcheck'
 contains '[WARN] mise shims directory is not on PATH'
-contains 'export PATH='
+contains '           export PATH="$HOME/mise/shims:$PATH"'
+contains '           mise use --global shellcheck@latest'
 
 cp "$install/shellcheck" "$bin/shellcheck"
 run_doctor "$bin"
-contains "[OK] shellcheck is on PATH ($bin/shellcheck)"
+contains "[OK] shellcheck is on PATH (~/bin/shellcheck)"
 contains '[WARN] mise shims directory is not on PATH'
 echo 'Caller PATH and shim checks passed.'

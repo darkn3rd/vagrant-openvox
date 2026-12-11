@@ -214,7 +214,7 @@ end
 Vagrant resolves this box by name through its registry.
 
 > [!NOTE]
-> Bentoâ€™s Ubuntu 26.04 box (version `202606.01.0`) can take about two
+> BentoÃ¢â‚¬â„¢s Ubuntu 26.04 box (version `202606.01.0`) can take about two
 > extra minutes to start with `vagrant up` because a network interface
 > configuration mismatch causes the guest to wait for networking to come online.
 > See [Bento issue #1709](https://github.com/chef/bento/issues/1709) for details.
@@ -245,7 +245,9 @@ resolve. On POSIX it also looks for missing tools under mise's installs director
 targets require the tools to be on the shell's `PATH`.
 
 > [!TIP]
-> For direct Make targets, select mise-installed tools globally and enable
+> ShellCheck is scoped to the lint and release tasks. `mise run deps` installs
+> task tools. To run the shim directly, select a default (for example,
+> `mise use --global shellcheck@0.12.0`) and enable
 > shell activation or shims, or install them directly on `PATH` (for example,
 > `brew install shellcheck`).
 
@@ -305,8 +307,8 @@ make -f Makefile.win test-integration EXAMPLES=apply
 make -f Makefile.win build
 ```
 
-The Windows Makefile uses Vagrantâ€™s embedded Ruby. Set `VAGRANT_EMBEDDED` to
-Vagrantâ€™s `embedded` directory if Vagrant is installed in a custom location.
+The Windows Makefile uses VagrantÃ¢â‚¬â„¢s embedded Ruby. Set `VAGRANT_EMBEDDED` to
+VagrantÃ¢â‚¬â„¢s `embedded` directory if Vagrant is installed in a custom location.
 
 Releasing: bump `VERSION` in
 [version.rb](lib/vagrant-openvox/version.rb), update the changelog, commit

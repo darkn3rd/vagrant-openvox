@@ -3,19 +3,15 @@
 [vars]
 makefile_suffix = "{% if os() == 'windows' %}.win{% endif %}"
 
-[tools]
-gh = "latest"
-shellcheck = "latest"
-
 [tasks.deps]
-description = "Install Vagrant if it's missing, plus the tools above"
+description = "Install Vagrant if it's missing, plus tools used by mise tasks"
 run = [
   "command -v vagrant >/dev/null || brew install --cask vagrant",
-  "mise install",
+  "mise install --include-task-tools",
 ]
 run_windows = [
   '''powershell.exe -NoProfile -Command "if (-not (Get-Command vagrant.exe -ErrorAction SilentlyContinue)) { if (-not (Get-Command choco.exe -ErrorAction SilentlyContinue)) { Write-Error 'Chocolatey is required to install Vagrant.'; exit 1 }; choco.exe install vagrant -y; exit $LASTEXITCODE }"''',
-  "mise install",
+  "mise install --include-task-tools",
 ]
 
 [tasks.versions]
@@ -68,6 +64,7 @@ run = 'make -f Makefile{{ vars.makefile_suffix }} test-integration{% if usage.ex
 
 [tasks.lint]
 description = "Check the shell scripts with shellcheck"
+tools.shellcheck = "latest"
 run = "make -f Makefile{{ vars.makefile_suffix }} lint"
 
 [tasks.build]
@@ -101,9 +98,11 @@ run = "make tag"
 
 [tasks.github-release]
 description = "Create the version's GitHub release with the gem attached"
+tools.gh = "latest"
 run = "make github-release"
 
 [tasks.release]
 description = "check-release, lint, test, publish, tag and github-release"
+tools = { gh = "latest", shellcheck = "latest" }
 run = "make release"
 raw = true

@@ -235,13 +235,17 @@ The installer and integration tests also have standalone PowerShell runners.
 mise run deps
 ```
 
-`mise run doctor` checks development tools and the default VirtualBox provider
-on POSIX and Windows. It prints fixes for missing tools and returns a failure
-status when a required check fails.
+`mise run doctor` checks development tools on the shell's `PATH` and the
+default VirtualBox provider on POSIX and Windows. When a mise-managed tool is
+missing from `PATH`, it checks whether its executable is installed under mise
+and reports mise's activation and shim status. `mise run lint` and
+`mise run release` provide their mise-managed tools to those tasks. Direct Make
+targets require the tools to be on the shell's `PATH`.
 
 > [!TIP]
-> Run `mise run --skip-tools doctor` to see what’s missing before mise installs
-> tools.
+> For direct Make targets, select mise-installed tools globally and enable
+> shell activation or shims, or install them directly on `PATH` (for example,
+> `brew install shellcheck`).
 
 | Task             | Does |
 | ---------------- | ---- |

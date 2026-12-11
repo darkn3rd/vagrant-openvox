@@ -14,15 +14,14 @@ echo(
 echo %heading%=== Development tools ===%reset%
 call :check_version vagrant "Run mise run deps to install Vagrant with Chocolatey."
 call :check_version make "Run choco install make -y, or install GNU Make through MSYS2."
-call :check_version shellcheck "Run mise install to install ShellCheck."
-where gh >nul 2>&1
-if errorlevel 1 call :warn "gh is missing (used for GitHub releases)" "Run mise install to install GitHub CLI."
+call :check_version shellcheck "If mise installed it, check mise doctor and enable shell activation or shims; otherwise install ShellCheck with Chocolatey and ensure it is on PATH."
+call :check_version gh "If mise installed it, check mise doctor and enable shell activation or shims; otherwise install GitHub CLI with Chocolatey and ensure it is on PATH."
 where sh >nul 2>&1
-if errorlevel 1 if not exist "%ProgramW6432%\Git\usr\bin\sh.exe" if not exist "%ProgramFiles%\Git\usr\bin\sh.exe" call :warn "sh is unavailable (installer dry-run tests)" "Install Git for Windows or pass the shell path to test\installer\run.ps1 with -Shell."
+if errorlevel 1 call :fail "sh is not on PATH (installer dry-run tests)" "Install Git for Windows and make its usr\bin directory available on PATH."
 set "vagrantEmbedded=%VAGRANT_EMBEDDED%"
 if not defined vagrantEmbedded if defined ProgramW6432 set "vagrantEmbedded=%ProgramW6432%\Vagrant\embedded"
 if not defined vagrantEmbedded set "vagrantEmbedded=%ProgramFiles%\Vagrant\embedded"
-if not exist "%vagrantEmbedded%\mingw64\bin\ruby.exe" call :warn "Vagrant's embedded Ruby was not found for the unit tests" "Set VAGRANT_EMBEDDED to the embedded directory of your Vagrant installation."
+if not exist "%vagrantEmbedded%\mingw64\bin\ruby.exe" call :fail "Vagrant's embedded Ruby was not found for the unit tests" "Set VAGRANT_EMBEDDED to the embedded directory of your Vagrant installation."
 
 echo(
 echo %heading%=== Integration provider ===%reset%
@@ -53,13 +52,19 @@ for /f "delims=#" %%E in ('"prompt #$E# & for %%B in (1) do rem"') do (
 exit /b 0
 
 :check_version
-cmd.exe /d /c "%~1 --version" >nul 2>&1
-if errorlevel 1 (
+set "executable="
+for /f "delims=" %%P in ('where "%~1" 2^>nul') do if not defined executable set "executable=%%P"
+if not defined executable (
+    echo   %red%[FAIL]%reset% %~1 is not on PATH
+    echo          %~2
+    set /a errors+=1
+) else cmd.exe /d /c ""%executable%" --version" >nul 2>&1
+if defined executable if errorlevel 1 (
     echo   %red%[FAIL]%reset% %~1 is missing or could not report its version
     echo          %~2
     set /a errors+=1
-) else (
-    echo   %green%[OK]%reset% %~1
+) else if defined executable (
+    echo   %green%[OK]%reset% %~1 (%executable%)
 )
 exit /b 0
 
@@ -67,4 +72,10 @@ exit /b 0
 echo   %orange%[WARN]%reset% %~1
 echo          %~2
 set /a warnings+=1
+exit /b 0
+
+:fail
+echo   %red%[FAIL]%reset% %~1
+echo          %~2
+set /a errors+=1
 exit /b 0
